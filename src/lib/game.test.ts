@@ -52,6 +52,11 @@ describe("výběr úloh", () => {
     const selected = selectQuestions(questions, 2, "cestina", 1, { c7: 3 }, null, () => 0);
     expect(selected[0].id).toBe("c7");
   });
+
+  it("začne tématem vybraným na mapě", () => {
+    const selected = selectQuestions(questions, 2, "matematika", 7, {}, "peníze", () => 0.5);
+    expect(selected[0].topic).toBe("peníze");
+  });
 });
 
 describe("vzorový obsah", () => {

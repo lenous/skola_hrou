@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { badges as badgeCatalog } from "@/data/badges";
 import { questions } from "@/data/questions";
@@ -8,27 +9,62 @@ import { calculateRewards, createInitialState, evaluateAnswer, getLocalDate, sel
 import { clearGameState, loadGameState, saveGameState } from "@/lib/storage";
 import type { ChildProfile, GameState, Question, SessionOutcome, Subject } from "@/types/game";
 
+type PracticeSubject = Exclude<Subject, "logika">;
+type LogicGameId = "memory" | "sequence" | "odd" | "maze";
+
 type Screen =
   | { name: "home" }
-  | { name: "practice"; subject: Question["subject"] }
-  | { name: "memory" }
+  | { name: "map"; subject: Subject }
+  | { name: "practice"; subject: PracticeSubject; topic: string }
+  | { name: "logic"; game: LogicGameId }
   | { name: "rewards" }
   | { name: "parent" };
 
 const subjectCards = [
-  { id: "cestina" as const, title: "Kouzelný les", label: "Čeština", icon: "🌿", color: "forest" },
-  { id: "matematika" as const, title: "Ostrov čísel", label: "Matematika", icon: "🏝️", color: "ocean" },
-  { id: "prvouka" as const, title: "Město poznání", label: "Prvouka", icon: "🏘️", color: "sun" },
-  { id: "logika" as const, title: "Dílna hlavolamů", label: "Logika", icon: "🧩", color: "berry" },
+  { id: "cestina" as const, title: "Kouzelný les", label: "Čeština", icon: "🌿", image: "/maps/magical-forest.png" },
+  { id: "matematika" as const, title: "Ostrov čísel", label: "Matematika", icon: "🏝️", image: "/maps/number-island.png" },
+  { id: "prvouka" as const, title: "Město poznání", label: "Prvouka", icon: "🏘️", image: "/maps/knowledge-city.png" },
+  { id: "logika" as const, title: "Dílna hlavolamů", label: "Logika", icon: "🧩", image: "/maps/puzzle-workshop.png" },
 ];
 
-const upcomingLogicGames = [
-  { name: "Číselná řada", icon: "🔢" },
-  { name: "Najdi odlišný obrázek", icon: "🔍" },
-  { name: "Jednoduché bludiště", icon: "🌀" },
-  { name: "Přiřazování dvojic", icon: "🔗" },
-  { name: "Zapamatuj si pořadí", icon: "🧠" },
+const logicStops: { id: LogicGameId | null; label: string; icon: string }[] = [
+  { id: "maze", label: "Bludiště", icon: "🌀" },
+  { id: "memory", label: "Obrázkové pexeso", icon: "🧠" },
+  { id: "sequence", label: "Číselná řada", icon: "🔢" },
+  { id: "odd", label: "Odlišný obrázek", icon: "🔍" },
+  { id: null, label: "Přiřazování dvojic", icon: "🔗" },
+  { id: null, label: "Pořadí obrázků", icon: "🎨" },
+  { id: null, label: "Tajemný vynález", icon: "💡" },
 ];
+
+const mapStopPositions: Record<Subject, { left: string; top: string }[]> = {
+  cestina: [
+    { left: "20%", top: "83%" }, { left: "33%", top: "58%" }, { left: "33%", top: "39%" },
+    { left: "46%", top: "27%" }, { left: "61%", top: "47%" }, { left: "77%", top: "53%" }, { left: "82%", top: "29%" },
+  ],
+  matematika: [
+    { left: "22%", top: "79%" }, { left: "27%", top: "56%" }, { left: "50%", top: "55%" },
+    { left: "63%", top: "53%" }, { left: "66%", top: "36%" }, { left: "81%", top: "24%" }, { left: "34%", top: "18%" },
+  ],
+  prvouka: [
+    { left: "10%", top: "91%" }, { left: "27%", top: "70%" }, { left: "49%", top: "83%" },
+    { left: "63%", top: "59%" }, { left: "81%", top: "66%" }, { left: "72%", top: "26%" }, { left: "82%", top: "18%" },
+  ],
+  logika: [
+    { left: "31%", top: "62%" }, { left: "28%", top: "35%" }, { left: "46%", top: "27%" },
+    { left: "48%", top: "47%" }, { left: "67%", top: "40%" }, { left: "75%", top: "63%" }, { left: "88%", top: "14%" },
+  ],
+};
+
+const topicIcons: Record<string, string> = {
+  "i/y": "✍️", slabiky: "👏", věta: "💬", abeceda: "🔤", písmena: "🅰️", souhlásky: "🗣️", slova: "📖",
+  sčítání: "➕", odčítání: "➖", porovnávání: "⚖️", řady: "🔢", násobení: "✖️", dělení: "➗", peníze: "🪙",
+  zvířata: "🦊", rostliny: "🌱", "roční období": "🍂", tělo: "🫀", kalendář: "📅", počasí: "🌦️", bezpečnost: "🦺",
+};
+
+function topicIcon(topic: string) {
+  return topicIcons[topic] ?? "⭐";
+}
 
 export default function GameApp() {
   const [state, setState] = useState<GameState | null>(null);
@@ -54,6 +90,10 @@ export default function GameApp() {
   useEffect(() => {
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => undefined);
   }, []);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [screen]);
 
   if (!hydrated) {
     return (
@@ -130,7 +170,7 @@ export default function GameApp() {
     });
   };
 
-  const finishMemory = () => {
+  const finishLogicGame = (game: LogicGameId) => {
     setState((current) => {
       if (!current) return current;
       const today = getLocalDate();
@@ -138,7 +178,7 @@ export default function GameApp() {
       const previousToday = current.activity.find((day) => day.date === today);
       const earnedBadges = new Set(current.badges ?? []);
       earnedBadges.add("first-adventure");
-      earnedBadges.add("memory-master");
+      if (game === "memory") earnedBadges.add("memory-master");
       return {
         ...current,
         stars: current.stars + 5,
@@ -170,24 +210,37 @@ export default function GameApp() {
   };
 
   const openSubject = (subject: Subject) => {
-    if (subject === "logika") setScreen({ name: "memory" });
-    else setScreen({ name: "practice", subject });
+    setScreen({ name: "map", subject });
   };
 
   return (
     <div className="min-h-screen bg-[#f8faf5] text-slate-800">
       <Header state={state} onHome={() => setScreen({ name: "home" })} onParent={() => setScreen({ name: "parent" })} />
       {screen.name === "home" && <Dashboard state={state} onSubject={openSubject} onRewards={() => setScreen({ name: "rewards" })} />}
-      {screen.name === "practice" && (
-        <Practice
-          key={screen.subject}
-          state={state}
+      {screen.name === "map" && (
+        <AdventureMap
           subject={screen.subject}
           onBack={() => setScreen({ name: "home" })}
+          onTopic={(topic) => {
+            if (screen.subject !== "logika") setScreen({ name: "practice", subject: screen.subject, topic });
+          }}
+          onLogic={(game) => setScreen({ name: "logic", game })}
+        />
+      )}
+      {screen.name === "practice" && (
+        <Practice
+          key={`${screen.subject}-${screen.topic}`}
+          state={state}
+          subject={screen.subject}
+          topic={screen.topic}
+          onBack={() => setScreen({ name: "map", subject: screen.subject })}
           onComplete={finishSession}
         />
       )}
-      {screen.name === "memory" && <MemoryGame onBack={() => setScreen({ name: "home" })} onComplete={finishMemory} />}
+      {screen.name === "logic" && screen.game === "memory" && <MemoryGame onBack={() => setScreen({ name: "map", subject: "logika" })} onComplete={() => finishLogicGame("memory")} />}
+      {screen.name === "logic" && screen.game === "sequence" && <NumberSequenceGame onBack={() => setScreen({ name: "map", subject: "logika" })} onComplete={() => finishLogicGame("sequence")} />}
+      {screen.name === "logic" && screen.game === "odd" && <OddOneOutGame onBack={() => setScreen({ name: "map", subject: "logika" })} onComplete={() => finishLogicGame("odd")} />}
+      {screen.name === "logic" && screen.game === "maze" && <MazeGame onBack={() => setScreen({ name: "map", subject: "logika" })} onComplete={() => finishLogicGame("maze")} />}
       {screen.name === "rewards" && (
         <RewardsShop
           state={state}
@@ -229,7 +282,7 @@ export default function GameApp() {
         <nav className="fixed inset-x-0 bottom-0 z-20 mx-auto flex max-w-md justify-around rounded-t-3xl border border-slate-200 bg-white/95 px-4 py-3 shadow-[0_-8px_30px_rgba(15,23,42,0.08)] backdrop-blur sm:bottom-5 sm:rounded-3xl" aria-label="Hlavní navigace">
           <button className="nav-button text-emerald-700" onClick={() => setScreen({ name: "home" })}><span>🏡</span>Domů</button>
           <button className="nav-button" onClick={() => setScreen({ name: "rewards" })}><span>🎁</span>Odměny</button>
-          <button className="nav-button" onClick={() => setScreen({ name: "memory" })}><span>🧠</span>Pexeso</button>
+          <button className="nav-button" onClick={() => setScreen({ name: "map", subject: "logika" })}><span>🧩</span>Hlavolamy</button>
         </nav>
       )}
     </div>
@@ -345,8 +398,14 @@ function Dashboard({ state, onSubject, onRewards }: { state: GameState; onSubjec
             const stats = state.bySubject[card.id];
             const rate = stats.attempted ? Math.round((stats.correct / stats.attempted) * 100) : 0;
             return (
-              <button key={card.id} disabled={!enabled} onClick={() => onSubject(card.id)} className={`subject-card ${card.color} text-left disabled:cursor-not-allowed disabled:opacity-45`}>
-                <span className="subject-icon" aria-hidden>{card.icon}</span><span className="mt-7 block text-xs font-black uppercase tracking-[0.16em] opacity-75">{card.label}</span><strong className="mt-1 block text-xl">{card.title}</strong><span className="mt-4 flex items-center justify-between text-sm font-bold"><span>{stats.attempted ? `${rate} % úspěšnost` : "Nová výprava"}</span><span className="grid size-8 place-items-center rounded-full bg-white/65">→</span></span>
+              <button
+                key={card.id}
+                disabled={!enabled}
+                onClick={() => onSubject(card.id)}
+                className="subject-card text-left text-white disabled:cursor-not-allowed disabled:opacity-45"
+                style={{ backgroundImage: `linear-gradient(180deg, rgb(15 23 42 / 0.08), rgb(15 23 42 / 0.88)), url(${card.image})` }}
+              >
+                <span className="subject-icon" aria-hidden>{card.icon}</span><span className="mt-7 block text-xs font-black uppercase tracking-[0.16em] text-white/85">{card.label}</span><strong className="mt-1 block text-xl text-white drop-shadow">{card.title}</strong><span className="mt-4 flex items-center justify-between text-sm font-bold text-white"><span>{stats.attempted ? `${rate} % úspěšnost` : "Nová výprava"}</span><span className="grid size-8 place-items-center rounded-full bg-white/85 text-slate-900">→</span></span>
               </button>
             );
           })}
@@ -368,8 +427,55 @@ function Dashboard({ state, onSubject, onRewards }: { state: GameState; onSubjec
   );
 }
 
-function Practice({ state, subject, onBack, onComplete }: { state: GameState; subject: Question["subject"]; onBack: () => void; onComplete: (outcome: SessionOutcome) => void }) {
-  const sessionQuestions = useMemo(() => selectQuestions(questions, state.profile.grade, subject, 7, state.mistakes, state.selectedTopic), [state.profile.grade, state.mistakes, state.selectedTopic, subject]);
+function AdventureMap({ subject, onBack, onTopic, onLogic }: { subject: Subject; onBack: () => void; onTopic: (topic: string) => void; onLogic: (game: LogicGameId) => void }) {
+  const card = subjectCards.find((item) => item.id === subject)!;
+  const topicStops = [...new Set(questions.filter((question) => question.subject === subject).map((question) => question.topic))]
+    .slice(0, 7)
+    .map((topic) => ({ id: topic, label: topic, icon: topicIcon(topic) }));
+  const stops = subject === "logika" ? logicStops : topicStops;
+
+  return (
+    <main className="mx-auto max-w-7xl px-3 py-5 sm:px-6 sm:py-9">
+      <div className="mb-5 flex items-center justify-between gap-4">
+        <button className="secondary-button px-4 py-2" onClick={onBack}>← Zpět</button>
+        <div className="text-right"><p className="eyebrow">{card.label}</p><h1 className="text-2xl font-black sm:text-4xl">{card.title}</h1></div>
+      </div>
+      <section className="overflow-hidden rounded-[1.5rem] bg-slate-900 shadow-2xl sm:rounded-[2rem]" aria-label={`Mapa ${card.title}`}>
+        <div className="relative aspect-[16/9] min-h-[19rem] w-full overflow-hidden">
+          <Image src={card.image} alt={`Ilustrovaná mapa ${card.title}`} fill priority sizes="(max-width: 1280px) 100vw, 1280px" className="object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/25 via-transparent to-white/5" />
+          {stops.map((stop, index) => {
+            const available = subject !== "logika" || stop.id !== null;
+            const position = mapStopPositions[subject][index];
+            return (
+              <button
+                key={stop.label}
+                disabled={!available}
+                onClick={() => subject === "logika" ? stop.id && onLogic(stop.id as LogicGameId) : onTopic(stop.label)}
+                className="group absolute z-10 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-4 border-white bg-amber-300 text-2xl shadow-[0_6px_18px_rgba(15,23,42,0.55)] transition hover:scale-110 hover:bg-yellow-200 disabled:cursor-not-allowed disabled:grayscale sm:size-16 sm:text-3xl"
+                style={position}
+                aria-label={available ? `Otevřít: ${stop.label}` : `${stop.label} – připravujeme`}
+              >
+                <span aria-hidden>{stop.icon}</span>
+                <span className="absolute -left-1 -top-1 grid size-5 place-items-center rounded-full bg-slate-900 text-[0.65rem] font-black text-white sm:size-6 sm:text-xs">{index + 1}</span>
+                <span className="absolute left-1/2 top-full mt-1 max-w-28 -translate-x-1/2 whitespace-nowrap rounded-lg bg-slate-950/85 px-2 py-1 text-[0.6rem] font-black text-white shadow-lg sm:text-xs">{stop.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+      <section className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7" aria-label="Zastávky dobrodružství">
+        {stops.map((stop, index) => {
+          const available = subject !== "logika" || stop.id !== null;
+          return <button key={stop.label} disabled={!available} onClick={() => subject === "logika" ? stop.id && onLogic(stop.id as LogicGameId) : onTopic(stop.label)} className="soft-card flex min-h-24 flex-col items-center justify-center p-3 text-center transition hover:-translate-y-1 disabled:opacity-50"><span className="text-3xl" aria-hidden>{stop.icon}</span><strong className="mt-1 text-sm">{stop.label}</strong><span className="mt-1 text-[0.65rem] font-black uppercase tracking-wide text-emerald-700">{available ? `Zastávka ${index + 1}` : "Připravujeme"}</span></button>;
+        })}
+      </section>
+    </main>
+  );
+}
+
+function Practice({ state, subject, topic, onBack, onComplete }: { state: GameState; subject: PracticeSubject; topic: string; onBack: () => void; onComplete: (outcome: SessionOutcome) => void }) {
+  const sessionQuestions = useMemo(() => selectQuestions(questions, state.profile.grade, subject, 7, state.mistakes, topic || state.selectedTopic), [state.profile.grade, state.mistakes, state.selectedTopic, subject, topic]);
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState("");
   const [answered, setAnswered] = useState(false);
@@ -388,7 +494,7 @@ function Practice({ state, subject, onBack, onComplete }: { state: GameState; su
     return (
       <main className="mx-auto max-w-3xl px-4 py-10 sm:py-16">
         <section className="soft-card overflow-hidden text-center">
-          <div className="bg-gradient-to-br from-emerald-500 to-teal-500 px-6 py-10 text-white"><div className="text-7xl">{percent === 100 ? "🏆" : percent >= 70 ? "🌟" : "🌱"}</div><h1 className="mt-4 text-3xl font-black">{percent === 100 ? "Mistrovská práce!" : percent >= 70 ? "Skvělá výprava!" : "Každý pokus se počítá!"}</h1><p className="mt-2 text-emerald-50">Dokončeno {subjectLabel(subject).toLocaleLowerCase("cs")}.</p></div>
+          <div className="bg-gradient-to-br from-emerald-500 to-teal-500 px-6 py-10 text-white"><div className="text-7xl">{percent === 100 ? "🏆" : percent >= 70 ? "🌟" : "🌱"}</div><h1 className="mt-4 text-3xl font-black">{percent === 100 ? "Mistrovská práce!" : percent >= 70 ? "Skvělá výprava!" : "Každý pokus se počítá!"}</h1><p className="mt-2 text-emerald-50">Dokončena zastávka {topic}.</p></div>
           <div className="p-6 sm:p-9"><div className="grid grid-cols-3 gap-3"><ResultStat value={`${correct}/${result.answers.length}`} label="správně" /><ResultStat value={`${percent} %`} label="úspěšnost" /><ResultStat value={`+${result.stars}`} label="hvězdiček" /></div><div className="mt-6 rounded-2xl bg-amber-50 p-4 font-bold text-amber-900">Získáváš také +{result.coins} mincí 🪙</div>{masteredTopics.length > 0 && <div className="mt-6 text-left"><p className="text-sm font-black uppercase tracking-wider text-emerald-700">Dnes zvládnuto</p><div className="mt-2 flex flex-wrap gap-2">{masteredTopics.map((topic) => <span key={topic} className="rounded-full bg-emerald-50 px-3 py-1 text-sm font-bold text-emerald-800">✓ {topic}</span>)}</div></div>}{weakTopics.length > 0 ? <div className="mt-6 text-left"><p className="text-sm font-black uppercase tracking-wider text-slate-400">Ještě potrénujeme</p><div className="mt-2 flex flex-wrap gap-2">{weakTopics.map((topic) => <span key={topic} className="rounded-full bg-slate-100 px-3 py-1 text-sm font-bold">{topic}</span>)}</div></div> : <p className="mt-6 font-bold text-emerald-700">Všechna témata máš dnes skvěle zvládnutá.</p>}<button className="primary-button mt-8 w-full" onClick={onBack}>Zpět na mapu</button></div>
         </section>
       </main>
@@ -422,7 +528,10 @@ function Practice({ state, subject, onBack, onComplete }: { state: GameState; su
     <main className="mx-auto max-w-3xl px-4 py-7 sm:py-12">
       <div className="mb-5 flex items-center justify-between"><button onClick={onBack} className="secondary-button px-4 py-2" aria-label="Ukončit procvičování">← Zpět</button><div className="text-sm font-black text-slate-500">{subjectLabel(subject)} · {index + 1} z {sessionQuestions.length}</div></div>
       <div className="mb-6 h-3 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-valuenow={index + 1} aria-valuemin={1} aria-valuemax={sessionQuestions.length} aria-label="Průběh procvičování"><div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${((index + 1) / sessionQuestions.length) * 100}%` }} /></div>
-      <section className="soft-card p-6 sm:p-10">
+      <section className="soft-card overflow-hidden p-6 sm:p-10">
+        <div className="-mx-6 -mt-6 mb-7 grid min-h-32 place-items-center bg-[radial-gradient(circle_at_center,#fef3c7,#d1fae5)] sm:-mx-10 sm:-mt-10">
+          <div className="flex items-center gap-5 text-5xl drop-shadow-sm sm:text-7xl" aria-hidden><span>{topicIcon(question.topic)}</span><span className="text-3xl opacity-70 sm:text-5xl">{subject === "cestina" ? "📚" : subject === "matematika" ? "🧮" : "🔭"}</span><span>{topicIcon(question.topic)}</span></div>
+        </div>
         <div className="mb-6 flex items-center justify-between"><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-black uppercase tracking-wider text-emerald-700">{question.topic}</span><span className="text-sm font-bold text-slate-400">Obtížnost {"●".repeat(question.difficulty)}{"○".repeat(3 - question.difficulty)}</span></div>
         <h1 className="text-2xl font-black leading-snug sm:text-3xl">{question.prompt}</h1>
         <div className="mt-8 grid gap-3" role="group" aria-label="Možnosti odpovědi">{question.options.map((option, optionIndex) => {
@@ -494,13 +603,146 @@ function MemoryGame({ onBack, onComplete }: { onBack: () => void; onComplete: ()
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-8 sm:py-12">
-      <button className="secondary-button px-4 py-2" onClick={onBack}>← Zpět</button>
+      <button className="secondary-button px-4 py-2" onClick={onBack}>← Zpět na mapu</button>
       <div className="mt-6 text-center"><p className="eyebrow">Dílna hlavolamů</p><h1 className="text-3xl font-black sm:text-4xl">Obrázkové pexeso</h1><p className="mt-2 text-slate-600">Najdi všechny dvojice na co nejméně tahů.</p></div>
       <section className="soft-card mt-7 p-4 sm:p-7"><div className="mb-5 flex items-center justify-between"><span className="font-black">Tahy: {moves}</span><span className="font-black text-emerald-700">Dvojice: {matched.length / 2}/{symbols.length}</span></div><div className="grid grid-cols-3 gap-3 sm:grid-cols-4">{cards.map((card, index) => {
         const visible = open.includes(index) || matched.includes(index);
         return <button key={card.id} onClick={() => choose(index)} className={`aspect-square rounded-2xl text-3xl shadow-sm transition duration-300 sm:text-5xl ${visible ? "rotate-0 bg-emerald-50 ring-2 ring-emerald-300" : "bg-gradient-to-br from-violet-500 to-indigo-600 text-transparent hover:-translate-y-1"}`} aria-label={visible ? `Karta ${card.symbol}` : "Skrytá karta"} aria-pressed={visible}>{visible ? card.symbol : "?"}</button>;
       })}</div>{finished && <div className="mt-6 rounded-2xl bg-amber-50 p-5 text-center" role="status"><div className="text-4xl">🎉</div><p className="mt-2 text-xl font-black">Pexeso hotovo za {moves} tahů!</p><p className="text-sm font-bold text-amber-800">Získáváš 5 hvězdiček a 8 mincí.</p><button className="primary-button mt-4" onClick={restart}>Hrát znovu</button></div>}</section>
-      <section className="soft-card mt-6 p-5 sm:p-7"><p className="eyebrow">Další hry v dílně</p><div className="mt-4 grid gap-3 sm:grid-cols-2">{upcomingLogicGames.map((game) => <div key={game.name} className="flex items-center gap-3 rounded-2xl bg-slate-50 p-4 text-slate-500"><span className="grid size-11 place-items-center rounded-xl bg-white text-2xl shadow-sm" aria-hidden>{game.icon}</span><span><strong className="block text-slate-700">{game.name}</strong><span className="text-xs font-bold uppercase tracking-wide">Připraveno pro další verzi</span></span></div>)}</div></section>
+    </main>
+  );
+}
+
+function NumberSequenceGame({ onBack, onComplete }: { onBack: () => void; onComplete: () => void }) {
+  const rounds = [
+    { sequence: [2, 4, 6, null], options: [7, 8, 10], answer: 8 },
+    { sequence: [5, 10, 15, null], options: [18, 20, 25], answer: 20 },
+    { sequence: [21, 18, 15, null], options: [10, 11, 12], answer: 12 },
+  ];
+  const [round, setRound] = useState(0);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [score, setScore] = useState(0);
+  const [finished, setFinished] = useState(false);
+  const current = rounds[round];
+
+  const next = () => {
+    if (selected === null) return;
+    const nextScore = score + (selected === current.answer ? 1 : 0);
+    if (round === rounds.length - 1) {
+      setScore(nextScore);
+      setFinished(true);
+      onComplete();
+      return;
+    }
+    setScore(nextScore);
+    setRound((value) => value + 1);
+    setSelected(null);
+  };
+
+  const restart = () => { setRound(0); setSelected(null); setScore(0); setFinished(false); };
+
+  return (
+    <main className="mx-auto max-w-3xl px-4 py-8 sm:py-12">
+      <button className="secondary-button px-4 py-2" onClick={onBack}>← Zpět na mapu</button>
+      <div className="mt-6 text-center"><p className="eyebrow">Dílna hlavolamů</p><h1 className="text-3xl font-black sm:text-4xl">Číselná řada 🔢</h1><p className="mt-2 text-slate-600">Najdi číslo, které pokračuje v řadě.</p></div>
+      <section className="soft-card mt-7 overflow-hidden p-5 sm:p-8">
+        {!finished ? <>
+          <div className="mb-6 text-center text-sm font-black text-emerald-700">Řada {round + 1} ze {rounds.length}</div>
+          <div className="grid grid-cols-4 gap-2 rounded-3xl bg-gradient-to-br from-sky-100 to-emerald-100 p-5 sm:gap-4 sm:p-8">{current.sequence.map((number, index) => <div key={index} className="grid aspect-square place-items-center rounded-2xl bg-white text-2xl font-black shadow-md sm:text-4xl">{number ?? "?"}</div>)}</div>
+          <div className="mt-6 grid grid-cols-3 gap-3">{current.options.map((option) => <button key={option} onClick={() => setSelected(option)} className={`rounded-2xl border-2 p-4 text-xl font-black transition ${selected === option ? "border-emerald-500 bg-emerald-50" : "border-slate-200 bg-white hover:border-slate-400"}`} aria-pressed={selected === option}>{option}</button>)}</div>
+          {selected !== null && <div className={`mt-5 rounded-2xl p-4 text-center font-bold ${selected === current.answer ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-900"}`} role="status">{selected === current.answer ? "Správně! 🎉" : `Skoro! Správně je ${current.answer}.`}</div>}
+          <button className="primary-button mt-6 w-full" disabled={selected === null} onClick={next}>{round === rounds.length - 1 ? "Dokončit" : "Další řada →"}</button>
+        </> : <div className="py-8 text-center"><div className="text-7xl">🏆</div><h2 className="mt-4 text-3xl font-black">Hotovo!</h2><p className="mt-2 font-bold text-slate-600">Správně {score} ze {rounds.length}. Získáváš 5 hvězdiček a 8 mincí.</p><button className="primary-button mt-6" onClick={restart}>Hrát znovu</button></div>}
+      </section>
+    </main>
+  );
+}
+
+function OddOneOutGame({ onBack, onComplete }: { onBack: () => void; onComplete: () => void }) {
+  const puzzles = [
+    { items: ["🐶", "🐶", "🐶", "🐱", "🐶", "🐶", "🐶", "🐶", "🐶"], answer: 3 },
+    { items: ["🍎", "🍎", "🍎", "🍎", "🍐", "🍎", "🍎", "🍎", "🍎"], answer: 4 },
+    { items: ["🚗", "🚗", "🚗", "🚗", "🚗", "🚗", "🚲", "🚗", "🚗"], answer: 6 },
+  ];
+  const [round, setRound] = useState(0);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [score, setScore] = useState(0);
+  const [finished, setFinished] = useState(false);
+  const current = puzzles[round];
+
+  const next = () => {
+    if (selected === null) return;
+    const nextScore = score + (selected === current.answer ? 1 : 0);
+    if (round === puzzles.length - 1) {
+      setScore(nextScore);
+      setFinished(true);
+      onComplete();
+      return;
+    }
+    setScore(nextScore);
+    setRound((value) => value + 1);
+    setSelected(null);
+  };
+
+  const restart = () => { setRound(0); setSelected(null); setScore(0); setFinished(false); };
+
+  return (
+    <main className="mx-auto max-w-2xl px-4 py-8 sm:py-12">
+      <button className="secondary-button px-4 py-2" onClick={onBack}>← Zpět na mapu</button>
+      <div className="mt-6 text-center"><p className="eyebrow">Dílna hlavolamů</p><h1 className="text-3xl font-black sm:text-4xl">Najdi odlišný obrázek 🔍</h1><p className="mt-2 text-slate-600">Který obrázek do skupiny nepatří?</p></div>
+      <section className="soft-card mt-7 p-5 sm:p-8">
+        {!finished ? <>
+          <div className="mb-5 text-center text-sm font-black text-emerald-700">Obrázek {round + 1} ze {puzzles.length}</div>
+          <div className="grid grid-cols-3 gap-3 rounded-3xl bg-gradient-to-br from-amber-100 to-pink-100 p-5">{current.items.map((item, index) => <button key={index} onClick={() => setSelected(index)} className={`grid aspect-square place-items-center rounded-2xl bg-white text-4xl shadow-sm transition hover:-translate-y-1 sm:text-6xl ${selected === index ? "ring-4 ring-emerald-500" : ""}`} aria-label={`Obrázek ${index + 1}: ${item}`} aria-pressed={selected === index}>{item}</button>)}</div>
+          {selected !== null && <div className={`mt-5 rounded-2xl p-4 text-center font-bold ${selected === current.answer ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-900"}`} role="status">{selected === current.answer ? "Výborný postřeh! 🎉" : "Tento je stejný jako ostatní. Zkus obrázky ještě jednou porovnat."}</div>}
+          <button className="primary-button mt-6 w-full" disabled={selected === null} onClick={next}>{round === puzzles.length - 1 ? "Dokončit" : "Další obrázek →"}</button>
+        </> : <div className="py-8 text-center"><div className="text-7xl">👀</div><h2 className="mt-4 text-3xl font-black">Skvělý postřeh!</h2><p className="mt-2 font-bold text-slate-600">Správně {score} ze {puzzles.length}. Získáváš 5 hvězdiček a 8 mincí.</p><button className="primary-button mt-6" onClick={restart}>Hrát znovu</button></div>}
+      </section>
+    </main>
+  );
+}
+
+function MazeGame({ onBack, onComplete }: { onBack: () => void; onComplete: () => void }) {
+  const path = new Set(["0-0", "1-0", "2-0", "2-1", "2-2", "1-2", "1-3", "2-3", "3-3", "3-4", "4-4", "0-3", "0-4", "4-3", "4-2"]);
+  const [player, setPlayer] = useState<[number, number]>([0, 0]);
+  const [message, setMessage] = useState("Doveď lišku ke hvězdě.");
+  const [finished, setFinished] = useState(false);
+
+  const move = (rowChange: number, columnChange: number) => {
+    if (finished) return;
+    const next: [number, number] = [player[0] + rowChange, player[1] + columnChange];
+    if (!path.has(`${next[0]}-${next[1]}`)) {
+      setMessage("Tudy cesta nevede. Zkus jiný směr.");
+      return;
+    }
+    setPlayer(next);
+    setMessage("Správná cesta! Jen tak dál.");
+    if (next[0] === 4 && next[1] === 4) {
+      setFinished(true);
+      setMessage("Cíl nalezen! Získáváš 5 hvězdiček a 8 mincí.");
+      onComplete();
+    }
+  };
+
+  const restart = () => { setPlayer([0, 0]); setMessage("Doveď lišku ke hvězdě."); setFinished(false); };
+
+  return (
+    <main className="mx-auto max-w-2xl px-4 py-8 sm:py-12">
+      <button className="secondary-button px-4 py-2" onClick={onBack}>← Zpět na mapu</button>
+      <div className="mt-6 text-center"><p className="eyebrow">Dílna hlavolamů</p><h1 className="text-3xl font-black sm:text-4xl">Kouzelné bludiště 🌀</h1><p className="mt-2 text-slate-600">Pohybuj se po světlých políčkách až k cíli.</p></div>
+      <section className="soft-card mt-7 p-5 sm:p-8">
+        <div className="mx-auto grid max-w-md grid-cols-5 gap-2 rounded-3xl bg-violet-100 p-3 sm:gap-3 sm:p-5">{Array.from({ length: 25 }, (_, index) => {
+          const row = Math.floor(index / 5);
+          const column = index % 5;
+          const open = path.has(`${row}-${column}`);
+          const isPlayer = player[0] === row && player[1] === column;
+          const isGoal = row === 4 && column === 4;
+          return <div key={index} className={`grid aspect-square place-items-center rounded-xl text-2xl sm:text-4xl ${open ? "bg-amber-50 shadow-sm" : "bg-violet-700"}`} aria-hidden>{isPlayer ? "🦊" : isGoal ? "⭐" : open ? "·" : ""}</div>;
+        })}</div>
+        <p className={`mt-5 text-center font-bold ${finished ? "text-emerald-700" : "text-slate-600"}`} role="status">{message}</p>
+        <div className="mx-auto mt-5 grid w-48 grid-cols-3 gap-2"><span /><button className="rounded-xl bg-slate-900 p-3 text-xl text-white" onClick={() => move(-1, 0)} aria-label="Nahoru">↑</button><span /><button className="rounded-xl bg-slate-900 p-3 text-xl text-white" onClick={() => move(0, -1)} aria-label="Doleva">←</button><button className="rounded-xl bg-slate-900 p-3 text-xl text-white" onClick={() => move(1, 0)} aria-label="Dolů">↓</button><button className="rounded-xl bg-slate-900 p-3 text-xl text-white" onClick={() => move(0, 1)} aria-label="Doprava">→</button></div>
+        {finished && <button className="primary-button mt-6 w-full" onClick={restart}>Hrát znovu</button>}
+      </section>
     </main>
   );
 }

@@ -38,19 +38,19 @@ export function selectQuestions(
   random = Math.random,
 ) {
   const subjectQuestions = allQuestions.filter((question) => question.subject === subject);
-  const topicQuestions = topic ? subjectQuestions.filter((question) => question.topic === topic) : subjectQuestions;
-  const pool = topicQuestions.length >= count ? topicQuestions : subjectQuestions;
-  const exactGrade = pool.filter((question) => question.grade === grade);
-  const closestDistance = Math.min(...pool.map((question) => Math.abs(question.grade - grade)));
-  const closestGrade = pool.filter((question) => Math.abs(question.grade - grade) === closestDistance);
-  const gradePool = exactGrade.length >= Math.min(count, pool.length)
+  const exactGrade = subjectQuestions.filter((question) => question.grade === grade);
+  const closestDistance = Math.min(...subjectQuestions.map((question) => Math.abs(question.grade - grade)));
+  const closestGrade = subjectQuestions.filter((question) => Math.abs(question.grade - grade) === closestDistance);
+  const gradePool = exactGrade.length >= Math.min(count, subjectQuestions.length)
     ? exactGrade
-    : closestGrade.length >= Math.min(count, pool.length)
+    : closestGrade.length >= Math.min(count, subjectQuestions.length)
       ? closestGrade
-      : pool;
+      : subjectQuestions;
+  const topicQuestions = topic ? subjectQuestions.filter((question) => question.topic === topic) : [];
+  const candidates = [...topicQuestions, ...gradePool.filter((question) => !topicQuestions.includes(question))];
 
-  return [...gradePool]
-    .map((question) => ({ question, priority: (mistakes[question.id] ?? 0) * 100 + random() }))
+  return candidates
+    .map((question) => ({ question, priority: (question.topic === topic ? 1000 : 0) + (mistakes[question.id] ?? 0) * 100 + random() }))
     .sort((a, b) => b.priority - a.priority)
     .slice(0, count)
     .map(({ question }) => question);
