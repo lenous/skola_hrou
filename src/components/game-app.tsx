@@ -319,10 +319,13 @@ function Setup({ onComplete }: { onComplete: (profile: ChildProfile) => void }) 
   return (
     <main className="min-h-screen bg-[radial-gradient(circle_at_top_left,#d1fae5,transparent_35%),radial-gradient(circle_at_bottom_right,#dbeafe,transparent_40%),#f8faf5] px-4 py-8 sm:py-14">
       <div className="mx-auto max-w-2xl">
-        <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 grid size-20 place-items-center rounded-[2rem] bg-emerald-600 text-4xl shadow-xl shadow-emerald-200">🦉</div>
-          <p className="mb-2 font-bold text-emerald-700">Vítej ve Škole hrou</p>
-          <h1 className="text-3xl font-black tracking-tight text-slate-900 sm:text-5xl">Připravme tvoji výpravu</h1>
+        <div className="relative mb-8 min-h-64 overflow-hidden rounded-[2rem] text-white shadow-2xl shadow-emerald-200">
+          <Image src="/illustrations/adventure-friends.png" alt="Liška, sova, králík a panda se vydávají do školy" fill priority sizes="(max-width: 768px) 100vw, 672px" className="object-cover object-[68%_center]" />
+          <div className="absolute inset-0 bg-gradient-to-r from-emerald-950/95 via-emerald-950/55 to-transparent" />
+          <div className="relative z-10 flex min-h-64 max-w-sm flex-col justify-end p-6 sm:p-8">
+            <p className="mb-2 font-bold text-emerald-200">Vítej ve Škole hrou</p>
+            <h1 className="text-3xl font-black tracking-tight sm:text-4xl">Připravme tvoji výpravu</h1>
+          </div>
         </div>
         <section className="soft-card p-6 sm:p-9" aria-labelledby="setup-title">
           <div className="mb-8 flex gap-2" aria-label={`Krok ${step + 1} ze 2`}>
@@ -370,22 +373,26 @@ function Dashboard({ state, onSubject, onRewards }: { state: GameState; onSubjec
 
   return (
     <main className="mx-auto max-w-6xl px-4 pb-32 pt-6 sm:px-6 sm:pt-10">
-      <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-500 p-6 text-white shadow-xl shadow-emerald-100 sm:p-9">
-        <div className="relative z-10 max-w-2xl">
+      <section className="relative min-h-[23rem] overflow-hidden rounded-[2rem] text-white shadow-xl shadow-emerald-100">
+        <Image src="/illustrations/adventure-friends.png" alt="Zvířecí kamarádi před kouzelnou školou" fill priority sizes="(max-width: 1152px) 100vw, 1152px" className="object-cover object-[67%_center]" />
+        <div className="absolute inset-0 bg-gradient-to-r from-emerald-950/95 via-emerald-950/70 to-emerald-950/5" />
+        <div className="relative z-10 flex min-h-[23rem] max-w-xl flex-col justify-center p-6 sm:p-9">
           <p className="mb-1 font-bold text-emerald-100">Ahoj, {state.profile.name}! 👋</p>
           <h1 className="text-3xl font-black tracking-tight sm:text-5xl">Co dnes společně objevíme?</h1>
           <p className="mt-3 max-w-xl text-emerald-50">Stačí pár minut. Každá odpověď posune tvoji výpravu o kousek dál.</p>
-          <button className="mt-6 rounded-2xl bg-white px-6 py-3 font-black text-emerald-700 shadow-lg transition hover:-translate-y-0.5" onClick={() => onSubject(continueSubject)}>Pokračovat: {subjectLabel(continueSubject)} <span aria-hidden>→</span></button>
+          <button className="mt-6 w-fit rounded-2xl bg-white px-6 py-3 font-black text-emerald-700 shadow-lg transition hover:-translate-y-0.5" onClick={() => onSubject(continueSubject)}>Pokračovat: {subjectLabel(continueSubject)} <span aria-hidden>→</span></button>
         </div>
-        <div className="absolute -bottom-6 right-6 hidden size-48 place-items-center rounded-full text-[8rem] drop-shadow-2xl sm:grid" style={{ backgroundColor: `${state.profile.color}55` }} aria-hidden>{state.profile.avatar}<span className="absolute -right-1 top-3 text-5xl">{equipped?.icon}</span></div>
-        <div className="absolute -right-12 -top-12 size-52 rounded-full bg-white/10" /><div className="absolute bottom-4 right-48 size-20 rounded-full bg-yellow-300/20" />
+        {equipped && <div className="absolute right-4 top-4 z-10 grid size-14 place-items-center rounded-2xl bg-white/90 text-3xl shadow-lg" aria-label={`Nasazená odměna: ${equipped.name}`}>{equipped.icon}</div>}
       </section>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.6fr_1fr]">
-        <section className="soft-card p-5 sm:p-7">
-          <div className="mb-5 flex items-end justify-between"><div><p className="eyebrow">Dnešní mise</p><h2 className="text-xl font-black">Vyřeš 5 úloh</h2></div><span className="rounded-xl bg-amber-100 px-3 py-2 text-sm font-black text-amber-800">+10 🪙</span></div>
-          <div className="h-4 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={state.dailyMission.progress} aria-valuemin={0} aria-valuemax={state.dailyMission.target} aria-label="Průběh denní mise"><div className="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-400 transition-all" style={{ width: `${missionPercent}%` }} /></div>
-          <div className="mt-3 flex justify-between text-sm font-bold text-slate-500"><span>{state.dailyMission.claimed ? "Mise splněna! 🎉" : "Jen tak dál!"}</span><span>{state.dailyMission.progress}/{state.dailyMission.target}</span></div>
+        <section className="soft-card grid overflow-hidden sm:grid-cols-[1fr_12rem]">
+          <div className="p-5 sm:p-7">
+            <div className="mb-5 flex items-end justify-between"><div><p className="eyebrow">Dnešní mise</p><h2 className="text-xl font-black">Vyřeš 5 úloh</h2></div><span className="rounded-xl bg-amber-100 px-3 py-2 text-sm font-black text-amber-800">+10 🪙</span></div>
+            <div className="h-4 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={state.dailyMission.progress} aria-valuemin={0} aria-valuemax={state.dailyMission.target} aria-label="Průběh denní mise"><div className="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-400 transition-all" style={{ width: `${missionPercent}%` }} /></div>
+            <div className="mt-3 flex justify-between text-sm font-bold text-slate-500"><span>{state.dailyMission.claimed ? "Mise splněna! 🎉" : "Jen tak dál!"}</span><span>{state.dailyMission.progress}/{state.dailyMission.target}</span></div>
+          </div>
+          <div className="relative order-first min-h-40 overflow-hidden sm:order-last sm:min-h-full"><Image src="/illustrations/daily-treasure.png" alt="Sova a liška objevily truhlu s odměnou" fill sizes="(max-width: 640px) 100vw, 192px" className="object-cover object-[68%_center]" /></div>
         </section>
         <section className="soft-card flex items-center gap-5 p-5 sm:p-7"><div className="grid size-16 shrink-0 place-items-center rounded-2xl bg-orange-100 text-3xl">🔥</div><div><p className="eyebrow">Série</p><p className="text-3xl font-black">{state.streak} {state.streak === 1 ? "den" : state.streak < 5 ? "dny" : "dní"}</p><p className="text-sm text-slate-500">Pravidelnost je tvoje superschopnost.</p></div></section>
       </div>
@@ -417,7 +424,7 @@ function Dashboard({ state, onSubject, onRewards }: { state: GameState; onSubjec
           <div className="mb-5 flex items-center justify-between"><div><p className="eyebrow">Posledních 7 dní</p><h2 className="text-xl font-black">Tvoje pravidelnost</h2></div><span className="text-2xl" aria-hidden>🌱</span></div>
           <div className="grid grid-cols-7 gap-2">{week.map((day) => <div key={day.key} className="text-center"><div className={`mx-auto grid size-10 place-items-center rounded-full text-lg ${day.active ? "bg-emerald-500 text-white shadow-md shadow-emerald-200" : "bg-slate-100 text-slate-300"}`}>{day.active ? "✓" : "·"}</div><span className="mt-2 block text-xs font-bold uppercase text-slate-500">{day.label}</span></div>)}</div>
         </section>
-        <button onClick={onRewards} className="group soft-card flex items-center gap-5 p-5 text-left transition hover:-translate-y-1 hover:shadow-xl sm:p-7"><div className="grid size-20 shrink-0 place-items-center rounded-3xl bg-violet-100 text-4xl transition group-hover:rotate-6">🎁</div><div><p className="eyebrow">Obchod s odměnami</p><h2 className="text-xl font-black">Máš {state.coins} mincí</h2><p className="mt-1 text-sm text-slate-500">Odemkni parťákovi nový doplněk.</p></div></button>
+        <button onClick={onRewards} className="group soft-card flex items-center gap-4 overflow-hidden p-4 text-left transition hover:-translate-y-1 hover:shadow-xl"><div className="relative min-h-28 w-28 shrink-0 overflow-hidden rounded-2xl"><Image src="/illustrations/reward-shop.png" alt="Kouzelný obchod s odměnami" fill sizes="112px" className="object-cover object-[72%_center] transition group-hover:scale-110" /></div><div><p className="eyebrow">Obchod s odměnami</p><h2 className="text-xl font-black">Máš {state.coins} mincí</h2><p className="mt-1 text-sm text-slate-500">Odemkni parťákovi nový doplněk.</p></div></button>
       </div>
       <section className="mt-8 soft-card p-5 sm:p-7">
         <div className="flex items-center justify-between"><div><p className="eyebrow">Poslední úspěchy</p><h2 className="text-xl font-black">Tvoje odznaky</h2></div><span className="text-3xl" aria-hidden>🏅</span></div>
@@ -476,6 +483,7 @@ function AdventureMap({ subject, onBack, onTopic, onLogic }: { subject: Subject;
 
 function Practice({ state, subject, topic, onBack, onComplete }: { state: GameState; subject: PracticeSubject; topic: string; onBack: () => void; onComplete: (outcome: SessionOutcome) => void }) {
   const sessionQuestions = useMemo(() => selectQuestions(questions, state.profile.grade, subject, 7, state.mistakes, topic || state.selectedTopic), [state.profile.grade, state.mistakes, state.selectedTopic, subject, topic]);
+  const subjectCard = subjectCards.find((card) => card.id === subject)!;
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState("");
   const [answered, setAnswered] = useState(false);
@@ -494,7 +502,7 @@ function Practice({ state, subject, topic, onBack, onComplete }: { state: GameSt
     return (
       <main className="mx-auto max-w-3xl px-4 py-10 sm:py-16">
         <section className="soft-card overflow-hidden text-center">
-          <div className="bg-gradient-to-br from-emerald-500 to-teal-500 px-6 py-10 text-white"><div className="text-7xl">{percent === 100 ? "🏆" : percent >= 70 ? "🌟" : "🌱"}</div><h1 className="mt-4 text-3xl font-black">{percent === 100 ? "Mistrovská práce!" : percent >= 70 ? "Skvělá výprava!" : "Každý pokus se počítá!"}</h1><p className="mt-2 text-emerald-50">Dokončena zastávka {topic}.</p></div>
+          <div className="relative min-h-80 text-white"><Image src="/illustrations/celebration.png" alt="Zvířecí kamarádi oslavují dokončenou výpravu" fill sizes="(max-width: 768px) 100vw, 768px" className="object-cover" /><div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/10 to-transparent" /><div className="relative z-10 flex min-h-80 flex-col justify-end px-6 py-8"><div className="text-5xl">{percent === 100 ? "🏆" : percent >= 70 ? "🌟" : "🌱"}</div><h1 className="mt-2 text-3xl font-black drop-shadow-lg">{percent === 100 ? "Mistrovská práce!" : percent >= 70 ? "Skvělá výprava!" : "Každý pokus se počítá!"}</h1><p className="mt-1 font-bold text-white/90">Dokončena zastávka {topic}.</p></div></div>
           <div className="p-6 sm:p-9"><div className="grid grid-cols-3 gap-3"><ResultStat value={`${correct}/${result.answers.length}`} label="správně" /><ResultStat value={`${percent} %`} label="úspěšnost" /><ResultStat value={`+${result.stars}`} label="hvězdiček" /></div><div className="mt-6 rounded-2xl bg-amber-50 p-4 font-bold text-amber-900">Získáváš také +{result.coins} mincí 🪙</div>{masteredTopics.length > 0 && <div className="mt-6 text-left"><p className="text-sm font-black uppercase tracking-wider text-emerald-700">Dnes zvládnuto</p><div className="mt-2 flex flex-wrap gap-2">{masteredTopics.map((topic) => <span key={topic} className="rounded-full bg-emerald-50 px-3 py-1 text-sm font-bold text-emerald-800">✓ {topic}</span>)}</div></div>}{weakTopics.length > 0 ? <div className="mt-6 text-left"><p className="text-sm font-black uppercase tracking-wider text-slate-400">Ještě potrénujeme</p><div className="mt-2 flex flex-wrap gap-2">{weakTopics.map((topic) => <span key={topic} className="rounded-full bg-slate-100 px-3 py-1 text-sm font-bold">{topic}</span>)}</div></div> : <p className="mt-6 font-bold text-emerald-700">Všechna témata máš dnes skvěle zvládnutá.</p>}<button className="primary-button mt-8 w-full" onClick={onBack}>Zpět na mapu</button></div>
         </section>
       </main>
@@ -529,8 +537,10 @@ function Practice({ state, subject, topic, onBack, onComplete }: { state: GameSt
       <div className="mb-5 flex items-center justify-between"><button onClick={onBack} className="secondary-button px-4 py-2" aria-label="Ukončit procvičování">← Zpět</button><div className="text-sm font-black text-slate-500">{subjectLabel(subject)} · {index + 1} z {sessionQuestions.length}</div></div>
       <div className="mb-6 h-3 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-valuenow={index + 1} aria-valuemin={1} aria-valuemax={sessionQuestions.length} aria-label="Průběh procvičování"><div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${((index + 1) / sessionQuestions.length) * 100}%` }} /></div>
       <section className="soft-card overflow-hidden p-6 sm:p-10">
-        <div className="-mx-6 -mt-6 mb-7 grid min-h-32 place-items-center bg-[radial-gradient(circle_at_center,#fef3c7,#d1fae5)] sm:-mx-10 sm:-mt-10">
-          <div className="flex items-center gap-5 text-5xl drop-shadow-sm sm:text-7xl" aria-hidden><span>{topicIcon(question.topic)}</span><span className="text-3xl opacity-70 sm:text-5xl">{subject === "cestina" ? "📚" : subject === "matematika" ? "🧮" : "🔭"}</span><span>{topicIcon(question.topic)}</span></div>
+        <div className="relative -mx-6 -mt-6 mb-7 min-h-40 overflow-hidden sm:-mx-10 sm:-mt-10">
+          <Image src={subjectCard.image} alt="" fill sizes="(max-width: 768px) 100vw, 768px" className="object-cover" />
+          <div className="absolute inset-0 bg-slate-950/25" />
+          <div className="relative z-10 grid min-h-40 place-items-center"><div className="flex items-center gap-4 rounded-3xl bg-white/85 px-6 py-3 text-4xl shadow-xl backdrop-blur sm:text-6xl" aria-hidden><span>{topicIcon(question.topic)}</span><span className="text-2xl opacity-70 sm:text-4xl">{subject === "cestina" ? "📚" : subject === "matematika" ? "🧮" : "🔭"}</span><span>{topicIcon(question.topic)}</span></div></div>
         </div>
         <div className="mb-6 flex items-center justify-between"><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-black uppercase tracking-wider text-emerald-700">{question.topic}</span><span className="text-sm font-bold text-slate-400">Obtížnost {"●".repeat(question.difficulty)}{"○".repeat(3 - question.difficulty)}</span></div>
         <h1 className="text-2xl font-black leading-snug sm:text-3xl">{question.prompt}</h1>
@@ -555,7 +565,7 @@ function RewardsShop({ state, onBack, onBuy }: { state: GameState; onBack: () =>
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
       <button className="secondary-button px-4 py-2" onClick={onBack}>← Zpět</button>
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><p className="eyebrow">Odměny</p><h1 className="text-3xl font-black sm:text-4xl">Obchod u moudré sovy</h1><p className="mt-2 text-slate-600">Mince získáváš za procvičování a denní mise.</p></div><div className="stat-pill w-fit px-4 py-3 text-base">🪙 <strong>{state.coins} mincí</strong></div></div>
+      <div className="relative mt-6 min-h-80 overflow-hidden rounded-[2rem] text-white shadow-2xl"><Image src="/illustrations/reward-shop.png" alt="Moudrá sova nabízí dětem kouzelné odměny" fill priority sizes="(max-width: 1024px) 100vw, 1024px" className="object-cover object-[67%_center]" /><div className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-950/60 to-transparent" /><div className="relative z-10 flex min-h-80 max-w-md flex-col justify-end p-6 sm:p-8"><p className="text-xs font-black uppercase tracking-[0.16em] text-amber-300">Odměny</p><h1 className="mt-1 text-3xl font-black sm:text-4xl">Obchod u moudré sovy</h1><p className="mt-2 text-white/85">Mince získáváš za procvičování a denní mise.</p><div className="mt-5 flex w-fit items-center gap-2 rounded-full bg-white px-4 py-3 text-base font-black text-slate-900 shadow-lg">🪙 {state.coins} mincí</div></div></div>
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{rewards.map((reward) => {
         const owned = state.unlockedRewards.includes(reward.id);
         const equipped = state.equippedReward === reward.id;
