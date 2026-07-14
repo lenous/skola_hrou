@@ -1,0 +1,13 @@
+{
+  "name": "Škola hrou – zábavné procvičování",
+  "short_name": "Škola hrou",
+  "description": "Česká vzdělávací hra pro děti od 1. do 5. třídy.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8faf5",
+  "theme_color": "#047857",
+  "lang": "cs",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
