@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { questions } from "@/data/questions";
-import { calculateRewards, evaluateAnswer, selectQuestions, updateStreak } from "@/lib/game";
+import { calculateRewards, createInitialState, evaluateAnswer, selectQuestions, updateStreak } from "@/lib/game";
 
 describe("vyhodnocení odpovědí", () => {
   it("pozná správnou odpověď i bez ohledu na velikost písmen", () => {
@@ -52,5 +52,13 @@ describe("vzorový obsah", () => {
     expect(questions.filter((question) => question.subject === "cestina")).toHaveLength(20);
     expect(questions.filter((question) => question.subject === "matematika")).toHaveLength(20);
     expect(questions.filter((question) => question.subject === "prvouka")).toHaveLength(15);
+  });
+});
+
+describe("nový profil", () => {
+  it("začíná bez odznaků a bez posledního předmětu", () => {
+    const state = createInitialState({ name: "Sofie", grade: 2, color: "#14b8a6", avatar: "🦊", dailyGoal: 10, pin: "1234" });
+    expect(state.badges).toEqual([]);
+    expect(state.lastSubject).toBeNull();
   });
 });

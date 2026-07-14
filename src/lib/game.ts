@@ -60,6 +60,8 @@ export function createInitialState(profile: ChildProfile): GameState {
     lastActiveDate: null,
     unlockedRewards: [],
     equippedReward: null,
+    badges: [],
+    lastSubject: null,
     sessions: 0,
     totalQuestions: 0,
     totalCorrect: 0,

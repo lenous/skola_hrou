@@ -48,6 +48,8 @@ export type GameState = {
   lastActiveDate: string | null;
   unlockedRewards: string[];
   equippedReward: string | null;
+  badges: string[];
+  lastSubject: Subject | null;
   sessions: number;
   totalQuestions: number;
   totalCorrect: number;
@@ -81,4 +83,11 @@ export type Reward = {
   icon: string;
   cost: number;
   type: "doplněk" | "pozadí";
+};
+
+export type Badge = {
+  id: string;
+  name: string;
+  description: string;
+  icon: string;
 };

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { badges as badgeCatalog } from "@/data/badges";
 import { questions } from "@/data/questions";
 import { rewards } from "@/data/rewards";
 import { calculateRewards, createInitialState, evaluateAnswer, getLocalDate, selectQuestions, subjectLabel, updateStreak } from "@/lib/game";
@@ -93,15 +94,24 @@ export default function GameApp() {
         : { date: today, target: 5, progress: 0, claimed: false };
       const missionProgress = Math.min(missionStart.target, missionStart.progress + outcome.answers.length);
       const missionCompletedNow = missionProgress >= missionStart.target && !missionStart.claimed;
+      const nextStreak = updateStreak(current.lastActiveDate, today, current.streak);
+      const nextTotalQuestions = current.totalQuestions + outcome.answers.length;
+      const earnedBadges = new Set(current.badges ?? []);
+      earnedBadges.add("first-adventure");
+      if (correct === outcome.answers.length && outcome.answers.length > 0) earnedBadges.add("perfect-session");
+      if (nextTotalQuestions >= 50) earnedBadges.add("fifty-questions");
+      if (nextStreak >= 3) earnedBadges.add("three-day-streak");
 
       return {
         ...current,
         stars: current.stars + outcome.stars,
         coins: current.coins + outcome.coins + (missionCompletedNow ? 10 : 0),
-        streak: updateStreak(current.lastActiveDate, today, current.streak),
+        streak: nextStreak,
         lastActiveDate: today,
+        lastSubject: outcome.answers[0]?.subject ?? current.lastSubject,
+        badges: [...earnedBadges],
         sessions: current.sessions + 1,
-        totalQuestions: current.totalQuestions + outcome.answers.length,
+        totalQuestions: nextTotalQuestions,
         totalCorrect: current.totalCorrect + correct,
         totalMinutes: current.totalMinutes + outcome.minutes,
         bySubject,
@@ -116,13 +126,30 @@ export default function GameApp() {
     setState((current) => {
       if (!current) return current;
       const today = getLocalDate();
+      const oldActivity = current.activity.filter((day) => day.date !== today);
+      const previousToday = current.activity.find((day) => day.date === today);
+      const earnedBadges = new Set(current.badges ?? []);
+      earnedBadges.add("first-adventure");
+      earnedBadges.add("memory-master");
       return {
         ...current,
         stars: current.stars + 5,
         coins: current.coins + 8,
         streak: updateStreak(current.lastActiveDate, today, current.streak),
         lastActiveDate: today,
+        lastSubject: "logika",
+        badges: [...earnedBadges],
         sessions: current.sessions + 1,
+        totalMinutes: current.totalMinutes + 1,
+        activity: [
+          ...oldActivity,
+          {
+            date: today,
+            questions: previousToday?.questions ?? 0,
+            correct: previousToday?.correct ?? 0,
+            minutes: (previousToday?.minutes ?? 0) + 1,
+          },
+        ].slice(-30),
         bySubject: {
           ...current.bySubject,
           logika: {
@@ -164,11 +191,15 @@ export default function GameApp() {
               if (!current) return current;
               if (current.unlockedRewards.includes(rewardId)) return { ...current, equippedReward: rewardId };
               if (current.coins < reward.cost) return current;
+              const unlockedRewards = [...current.unlockedRewards, rewardId];
+              const earnedBadges = new Set(current.badges ?? []);
+              if (unlockedRewards.length >= 3) earnedBadges.add("collector");
               return {
                 ...current,
                 coins: current.coins - reward.cost,
-                unlockedRewards: [...current.unlockedRewards, rewardId],
+                unlockedRewards,
                 equippedReward: rewardId,
+                badges: [...earnedBadges],
               };
             });
           }}
@@ -202,7 +233,7 @@ function Header({ state, onHome, onParent }: { state: GameState; onHome: () => v
     <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-[#f8faf5]/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
         <button onClick={onHome} className="flex items-center gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-600" aria-label="Přejít domů">
-          <span className="grid size-10 place-items-center rounded-2xl bg-emerald-600 text-xl shadow-sm">🦉</span>
+          <span className="grid size-10 place-items-center rounded-2xl text-xl shadow-sm" style={{ backgroundColor: state.profile.color }}>🦉</span>
           <span className="text-left leading-tight"><strong className="block text-lg text-slate-900">Škola hrou</strong><span className="text-xs font-semibold text-emerald-700">Každý den nový objev</span></span>
         </button>
         <div className="flex items-center gap-2">
@@ -273,6 +304,8 @@ function Dashboard({ state, onSubject, onRewards }: { state: GameState; onSubjec
   }, [state.activity]);
   const missionPercent = Math.round((state.dailyMission.progress / state.dailyMission.target) * 100);
   const equipped = rewards.find((reward) => reward.id === state.equippedReward);
+  const continueSubject = state.lastSubject ?? "matematika";
+  const recentBadges = (state.badges ?? []).slice(-3).reverse().map((id) => badgeCatalog.find((badge) => badge.id === id)).filter(Boolean) as typeof badgeCatalog;
 
   return (
     <main className="mx-auto max-w-6xl px-4 pb-32 pt-6 sm:px-6 sm:pt-10">
@@ -281,9 +314,9 @@ function Dashboard({ state, onSubject, onRewards }: { state: GameState; onSubjec
           <p className="mb-1 font-bold text-emerald-100">Ahoj, {state.profile.name}! 👋</p>
           <h1 className="text-3xl font-black tracking-tight sm:text-5xl">Co dnes společně objevíme?</h1>
           <p className="mt-3 max-w-xl text-emerald-50">Stačí pár minut. Každá odpověď posune tvoji výpravu o kousek dál.</p>
-          <button className="mt-6 rounded-2xl bg-white px-6 py-3 font-black text-emerald-700 shadow-lg transition hover:-translate-y-0.5" onClick={() => onSubject("matematika")}>Pokračovat v dobrodružství <span aria-hidden>→</span></button>
+          <button className="mt-6 rounded-2xl bg-white px-6 py-3 font-black text-emerald-700 shadow-lg transition hover:-translate-y-0.5" onClick={() => onSubject(continueSubject)}>Pokračovat: {subjectLabel(continueSubject)} <span aria-hidden>→</span></button>
         </div>
-        <div className="absolute -bottom-6 right-5 hidden text-[9rem] drop-shadow-2xl sm:block" aria-hidden>{state.profile.avatar}<span className="absolute -right-1 top-3 text-5xl">{equipped?.icon}</span></div>
+        <div className="absolute -bottom-6 right-6 hidden size-48 place-items-center rounded-full text-[8rem] drop-shadow-2xl sm:grid" style={{ backgroundColor: `${state.profile.color}55` }} aria-hidden>{state.profile.avatar}<span className="absolute -right-1 top-3 text-5xl">{equipped?.icon}</span></div>
         <div className="absolute -right-12 -top-12 size-52 rounded-full bg-white/10" /><div className="absolute bottom-4 right-48 size-20 rounded-full bg-yellow-300/20" />
       </section>
 
@@ -319,6 +352,10 @@ function Dashboard({ state, onSubject, onRewards }: { state: GameState; onSubjec
         </section>
         <button onClick={onRewards} className="group soft-card flex items-center gap-5 p-5 text-left transition hover:-translate-y-1 hover:shadow-xl sm:p-7"><div className="grid size-20 shrink-0 place-items-center rounded-3xl bg-violet-100 text-4xl transition group-hover:rotate-6">🎁</div><div><p className="eyebrow">Obchod s odměnami</p><h2 className="text-xl font-black">Máš {state.coins} mincí</h2><p className="mt-1 text-sm text-slate-500">Odemkni parťákovi nový doplněk.</p></div></button>
       </div>
+      <section className="mt-8 soft-card p-5 sm:p-7">
+        <div className="flex items-center justify-between"><div><p className="eyebrow">Poslední úspěchy</p><h2 className="text-xl font-black">Tvoje odznaky</h2></div><span className="text-3xl" aria-hidden>🏅</span></div>
+        {recentBadges.length ? <div className="mt-5 grid gap-3 sm:grid-cols-3">{recentBadges.map((badge) => <div key={badge.id} className="flex items-center gap-3 rounded-2xl bg-slate-50 p-4"><span className="grid size-12 shrink-0 place-items-center rounded-xl bg-amber-100 text-2xl">{badge.icon}</span><span><strong className="block">{badge.name}</strong><span className="text-xs font-semibold text-slate-500">{badge.description}</span></span></div>)}</div> : <p className="mt-4 rounded-2xl bg-emerald-50 p-4 font-bold text-emerald-800">První odznak získáš po dokončení aktivity.</p>}
+      </section>
     </main>
   );
 }
@@ -466,6 +503,14 @@ function ParentArea({ state, onBack, onChange, onReset }: { state: GameState; on
   const accuracy = state.totalQuestions ? Math.round((state.totalCorrect / state.totalQuestions) * 100) : 0;
   const weakQuestions = Object.entries(state.mistakes).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id]) => questions.find((question) => question.id === id)).filter(Boolean) as Question[];
   const topics = [...new Set(questions.filter((question) => state.enabledSubjects.includes(question.subject)).map((question) => question.topic))].sort();
+  const activityWeek = useMemo(() => Array.from({ length: 7 }, (_, index) => {
+    const date = new Date();
+    date.setDate(date.getDate() - (6 - index));
+    const key = getLocalDate(date);
+    const activity = state.activity.find((day) => day.date === key);
+    return { key, label: new Intl.DateTimeFormat("cs", { weekday: "short" }).format(date), questions: activity?.questions ?? 0, minutes: activity?.minutes ?? 0 };
+  }), [state.activity]);
+  const maxDailyQuestions = Math.max(1, ...activityWeek.map((day) => day.questions));
 
   if (!authorized) {
     return <main className="mx-auto max-w-md px-4 py-12"><button className="secondary-button px-4 py-2" onClick={onBack}>← Zpět</button><section className="soft-card mt-6 p-7 text-center"><div className="mx-auto grid size-16 place-items-center rounded-2xl bg-slate-100 text-3xl">🔒</div><h1 className="mt-5 text-2xl font-black">Rodičovská zóna</h1><p className="mt-2 text-sm text-slate-500">Zadejte čtyřmístný PIN.</p><input className="text-field mt-6 text-center text-2xl tracking-[0.4em]" type="password" inputMode="numeric" maxLength={4} value={pin} onChange={(event) => { setPin(event.target.value.replace(/\D/g, "")); setPinError(false); }} aria-label="Rodičovský PIN" autoFocus />{pinError && <p className="mt-2 text-sm font-bold text-red-600" role="alert">PIN není správný.</p>}<button className="primary-button mt-4 w-full" onClick={() => { if (pin === state.profile.pin) setAuthorized(true); else setPinError(true); }}>Odemknout</button></section></main>;
@@ -480,6 +525,7 @@ function ParentArea({ state, onBack, onChange, onReset }: { state: GameState; on
         <section className="soft-card p-5 sm:p-7"><p className="eyebrow">Výsledky podle předmětů</p><div className="mt-4 grid gap-4">{subjectCards.map((card) => { const stats = state.bySubject[card.id]; const rate = stats.attempted ? Math.round(stats.correct / stats.attempted * 100) : 0; return <div key={card.id}><div className="mb-2 flex justify-between font-bold"><span>{card.label}</span><span>{stats.attempted ? `${rate} %` : "Bez výsledku"}</span></div><div className="h-2 rounded-full bg-slate-100"><div className="h-full rounded-full bg-emerald-500" style={{ width: `${rate}%` }} /></div></div>; })}</div></section>
         <section className="soft-card p-5 sm:p-7"><p className="eyebrow">Doporučeno procvičit</p>{weakQuestions.length ? <ul className="mt-4 grid gap-3">{weakQuestions.map((question) => <li key={question.id} className="rounded-xl bg-amber-50 p-3"><strong className="block text-amber-900">{question.topic}</strong><span className="text-sm text-amber-800">{subjectLabel(question.subject)} · {question.prompt}</span></li>)}</ul> : <div className="mt-5 rounded-2xl bg-emerald-50 p-5 font-bold text-emerald-800">Zatím žádné časté chyby. Skvělý začátek.</div>}</section>
       </div>
+      <section className="soft-card mt-6 p-5 sm:p-7"><p className="eyebrow">Aktivita za posledních sedm dní</p><div className="mt-5 grid grid-cols-7 gap-2">{activityWeek.map((day) => <div key={day.key} className="flex flex-col items-center"><div className="flex h-28 w-full items-end justify-center rounded-xl bg-slate-50 p-2"><div className="w-full max-w-8 rounded-lg bg-emerald-500" style={{ height: `${Math.max(day.questions ? 14 : 3, (day.questions / maxDailyQuestions) * 100)}%` }} aria-label={`${day.questions} úloh, ${day.minutes} minut`} /></div><strong className="mt-2 text-xs capitalize text-slate-600">{day.label}</strong><span className="text-xs text-slate-400">{day.questions}</span></div>)}</div><p className="mt-3 text-center text-xs font-semibold text-slate-500">Číslo pod dnem udává počet vyřešených úloh.</p></section>
       <section className="soft-card mt-6 p-5 sm:p-7"><p className="eyebrow">Nastavení procvičování</p><div className="mt-5 grid gap-5 sm:grid-cols-3"><label className="field-label">Školní třída<select className="text-field" value={state.profile.grade} onChange={(event) => onChange({ ...state, profile: { ...state.profile, grade: Number(event.target.value) } })}>{[1,2,3,4,5].map((grade) => <option key={grade} value={grade}>{grade}. třída</option>)}</select></label><label className="field-label">Denní cíl<select className="text-field" value={state.profile.dailyGoal} onChange={(event) => onChange({ ...state, profile: { ...state.profile, dailyGoal: Number(event.target.value) } })}><option value={5}>5 minut</option><option value={10}>10 minut</option><option value={15}>15 minut</option></select></label><label className="field-label">Téma na příště<select className="text-field" value={state.selectedTopic ?? ""} onChange={(event) => onChange({ ...state, selectedTopic: event.target.value || null })}><option value="">Automatický výběr</option>{topics.map((topic) => <option key={topic} value={topic}>{topic}</option>)}</select></label></div><fieldset><legend className="field-label">Zapnuté předměty</legend><div className="flex flex-wrap gap-2">{subjectCards.map((card) => { const active = state.enabledSubjects.includes(card.id); return <button key={card.id} onClick={() => onChange({ ...state, enabledSubjects: active ? state.enabledSubjects.filter((item) => item !== card.id) : [...state.enabledSubjects, card.id] })} className={`rounded-xl px-4 py-2 font-bold ${active ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-500"}`} aria-pressed={active}>{card.label}</button>; })}</div></fieldset><div className="mt-6 max-w-sm"><label className="field-label">Změnit rodičovský PIN<input className="text-field" type="password" inputMode="numeric" maxLength={4} value={newPin} onChange={(event) => setNewPin(event.target.value.replace(/\D/g, "").slice(0, 4))} /></label><button className="secondary-button w-full" disabled={newPin.length !== 4 || newPin === state.profile.pin} onClick={() => onChange({ ...state, profile: { ...state.profile, pin: newPin } })}>Uložit nový PIN</button></div></section>
       <section className="mt-6 rounded-3xl border border-red-200 bg-red-50 p-5 sm:p-7"><h2 className="font-black text-red-900">Resetovat výsledky</h2><p className="mt-1 text-sm text-red-700">Smaže profil, postup i odemčené odměny z tohoto zařízení.</p><button className="mt-4 rounded-xl bg-red-700 px-4 py-2 font-black text-white" onClick={() => { if (window.confirm("Opravdu chcete smazat celý profil a všechny výsledky?")) onReset(); }}>Smazat všechna data</button></section>
     </main>

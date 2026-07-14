@@ -7,12 +7,13 @@
 - úvodní nastavení jména, třídy, postavičky, barvy, denního cíle a rodičovského PINu;
 - 20 úloh z češtiny, 20 z matematiky a 15 z prvouky;
 - okamžité vyhodnocení odpovědi s přátelským vysvětlením;
-- souhrn výsledku, hvězdičky, mince, denní mise a série dní;
+- souhrn výsledku, hvězdičky, mince, denní mise, série dní a šest odznaků;
 - adaptivní výběr, který upřednostňuje dříve chybně zodpovězené úlohy;
 - funkční obrázkové pexeso;
 - obchod se šesti odměnami a možnost nasadit odemčený doplněk;
 - rodičovská zóna chráněná čtyřmístným PINem;
-- statistiky podle předmětů, doporučená témata a rodičovská nastavení;
+- statistiky podle předmětů, sedmidenní aktivita, doporučená témata a rodičovská nastavení;
+- pokračování v posledním procvičovaném předmětu a využití zvolené profilové barvy;
 - lokální uložení profilu i výsledků v `localStorage`;
 - instalovatelná PWA se základním offline režimem;
 - responzivní a klávesnicí ovladatelné rozhraní bez reklam.
