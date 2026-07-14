@@ -22,6 +22,14 @@ const subjectCards = [
   { id: "logika" as const, title: "Dílna hlavolamů", label: "Logika", icon: "🧩", color: "berry" },
 ];
 
+const upcomingLogicGames = [
+  { name: "Číselná řada", icon: "🔢" },
+  { name: "Najdi odlišný obrázek", icon: "🔍" },
+  { name: "Jednoduché bludiště", icon: "🌀" },
+  { name: "Přiřazování dvojic", icon: "🔗" },
+  { name: "Zapamatuj si pořadí", icon: "🧠" },
+];
+
 export default function GameApp() {
   const [state, setState] = useState<GameState | null>(null);
   const [hydrated, setHydrated] = useState(false);
@@ -376,11 +384,12 @@ function Practice({ state, subject, onBack, onComplete }: { state: GameState; su
     const correct = result.answers.filter((answer) => answer.correct).length;
     const percent = Math.round((correct / result.answers.length) * 100);
     const weakTopics = [...new Set(result.answers.filter((answer) => !answer.correct).map((answer) => answer.topic))];
+    const masteredTopics = [...new Set(result.answers.filter((answer) => answer.correct).map((answer) => answer.topic))].filter((topic) => !weakTopics.includes(topic));
     return (
       <main className="mx-auto max-w-3xl px-4 py-10 sm:py-16">
         <section className="soft-card overflow-hidden text-center">
           <div className="bg-gradient-to-br from-emerald-500 to-teal-500 px-6 py-10 text-white"><div className="text-7xl">{percent === 100 ? "🏆" : percent >= 70 ? "🌟" : "🌱"}</div><h1 className="mt-4 text-3xl font-black">{percent === 100 ? "Mistrovská práce!" : percent >= 70 ? "Skvělá výprava!" : "Každý pokus se počítá!"}</h1><p className="mt-2 text-emerald-50">Dokončeno {subjectLabel(subject).toLocaleLowerCase("cs")}.</p></div>
-          <div className="p-6 sm:p-9"><div className="grid grid-cols-3 gap-3"><ResultStat value={`${correct}/${result.answers.length}`} label="správně" /><ResultStat value={`${percent} %`} label="úspěšnost" /><ResultStat value={`+${result.stars}`} label="hvězdiček" /></div><div className="mt-6 rounded-2xl bg-amber-50 p-4 font-bold text-amber-900">Získáváš také +{result.coins} mincí 🪙</div>{weakTopics.length > 0 ? <div className="mt-6 text-left"><p className="text-sm font-black uppercase tracking-wider text-slate-400">Ještě potrénujeme</p><div className="mt-2 flex flex-wrap gap-2">{weakTopics.map((topic) => <span key={topic} className="rounded-full bg-slate-100 px-3 py-1 text-sm font-bold">{topic}</span>)}</div></div> : <p className="mt-6 font-bold text-emerald-700">Všechna témata máš dnes skvěle zvládnutá.</p>}<button className="primary-button mt-8 w-full" onClick={onBack}>Zpět na mapu</button></div>
+          <div className="p-6 sm:p-9"><div className="grid grid-cols-3 gap-3"><ResultStat value={`${correct}/${result.answers.length}`} label="správně" /><ResultStat value={`${percent} %`} label="úspěšnost" /><ResultStat value={`+${result.stars}`} label="hvězdiček" /></div><div className="mt-6 rounded-2xl bg-amber-50 p-4 font-bold text-amber-900">Získáváš také +{result.coins} mincí 🪙</div>{masteredTopics.length > 0 && <div className="mt-6 text-left"><p className="text-sm font-black uppercase tracking-wider text-emerald-700">Dnes zvládnuto</p><div className="mt-2 flex flex-wrap gap-2">{masteredTopics.map((topic) => <span key={topic} className="rounded-full bg-emerald-50 px-3 py-1 text-sm font-bold text-emerald-800">✓ {topic}</span>)}</div></div>}{weakTopics.length > 0 ? <div className="mt-6 text-left"><p className="text-sm font-black uppercase tracking-wider text-slate-400">Ještě potrénujeme</p><div className="mt-2 flex flex-wrap gap-2">{weakTopics.map((topic) => <span key={topic} className="rounded-full bg-slate-100 px-3 py-1 text-sm font-bold">{topic}</span>)}</div></div> : <p className="mt-6 font-bold text-emerald-700">Všechna témata máš dnes skvěle zvládnutá.</p>}<button className="primary-button mt-8 w-full" onClick={onBack}>Zpět na mapu</button></div>
         </section>
       </main>
     );
@@ -491,6 +500,7 @@ function MemoryGame({ onBack, onComplete }: { onBack: () => void; onComplete: ()
         const visible = open.includes(index) || matched.includes(index);
         return <button key={card.id} onClick={() => choose(index)} className={`aspect-square rounded-2xl text-3xl shadow-sm transition duration-300 sm:text-5xl ${visible ? "rotate-0 bg-emerald-50 ring-2 ring-emerald-300" : "bg-gradient-to-br from-violet-500 to-indigo-600 text-transparent hover:-translate-y-1"}`} aria-label={visible ? `Karta ${card.symbol}` : "Skrytá karta"} aria-pressed={visible}>{visible ? card.symbol : "?"}</button>;
       })}</div>{finished && <div className="mt-6 rounded-2xl bg-amber-50 p-5 text-center" role="status"><div className="text-4xl">🎉</div><p className="mt-2 text-xl font-black">Pexeso hotovo za {moves} tahů!</p><p className="text-sm font-bold text-amber-800">Získáváš 5 hvězdiček a 8 mincí.</p><button className="primary-button mt-4" onClick={restart}>Hrát znovu</button></div>}</section>
+      <section className="soft-card mt-6 p-5 sm:p-7"><p className="eyebrow">Další hry v dílně</p><div className="mt-4 grid gap-3 sm:grid-cols-2">{upcomingLogicGames.map((game) => <div key={game.name} className="flex items-center gap-3 rounded-2xl bg-slate-50 p-4 text-slate-500"><span className="grid size-11 place-items-center rounded-xl bg-white text-2xl shadow-sm" aria-hidden>{game.icon}</span><span><strong className="block text-slate-700">{game.name}</strong><span className="text-xs font-bold uppercase tracking-wide">Připraveno pro další verzi</span></span></div>)}</div></section>
     </main>
   );
 }
@@ -520,7 +530,7 @@ function ParentArea({ state, onBack, onChange, onReset }: { state: GameState; on
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
       <div className="flex items-center justify-between"><button className="secondary-button px-4 py-2" onClick={onBack}>← Zpět do hry</button><span className="rounded-full bg-emerald-100 px-3 py-1 text-sm font-black text-emerald-800">Odemčeno</span></div>
       <div className="mt-7"><p className="eyebrow">Rodičovský přehled</p><h1 className="text-3xl font-black sm:text-4xl">Jak se daří dítěti {state.profile.name}</h1></div>
-      <div className="mt-7 grid grid-cols-2 gap-3 lg:grid-cols-4"><ResultStat value={String(state.totalQuestions)} label="vyřešených úloh" /><ResultStat value={`${accuracy} %`} label="celková úspěšnost" /><ResultStat value={`${state.totalMinutes} min`} label="čas procvičování" /><ResultStat value={String(state.sessions)} label="dokončených aktivit" /></div>
+      <div className="mt-7 grid grid-cols-2 gap-3 lg:grid-cols-5"><ResultStat value={String(state.totalQuestions)} label="vyřešených úloh" /><ResultStat value={String(state.totalCorrect)} label="správných odpovědí" /><ResultStat value={`${accuracy} %`} label="celková úspěšnost" /><ResultStat value={`${state.totalMinutes} min`} label="čas procvičování" /><ResultStat value={String(state.sessions)} label="dokončených aktivit" /></div>
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <section className="soft-card p-5 sm:p-7"><p className="eyebrow">Výsledky podle předmětů</p><div className="mt-4 grid gap-4">{subjectCards.map((card) => { const stats = state.bySubject[card.id]; const rate = stats.attempted ? Math.round(stats.correct / stats.attempted * 100) : 0; return <div key={card.id}><div className="mb-2 flex justify-between font-bold"><span>{card.label}</span><span>{stats.attempted ? `${rate} %` : "Bez výsledku"}</span></div><div className="h-2 rounded-full bg-slate-100"><div className="h-full rounded-full bg-emerald-500" style={{ width: `${rate}%` }} /></div></div>; })}</div></section>
         <section className="soft-card p-5 sm:p-7"><p className="eyebrow">Doporučeno procvičit</p>{weakQuestions.length ? <ul className="mt-4 grid gap-3">{weakQuestions.map((question) => <li key={question.id} className="rounded-xl bg-amber-50 p-3"><strong className="block text-amber-900">{question.topic}</strong><span className="text-sm text-amber-800">{subjectLabel(question.subject)} · {question.prompt}</span></li>)}</ul> : <div className="mt-5 rounded-2xl bg-emerald-50 p-5 font-bold text-emerald-800">Zatím žádné časté chyby. Skvělý začátek.</div>}</section>

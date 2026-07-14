@@ -41,6 +41,13 @@ describe("výběr úloh", () => {
     expect(selected.every((question) => question.grade === 2)).toBe(true);
   });
 
+  it("pro třídu bez vlastního obsahu použije nejbližší dostupný ročník", () => {
+    const firstGrade = selectQuestions(questions, 1, "matematika", 5, {}, null, () => 0.5);
+    const fifthGrade = selectQuestions(questions, 5, "matematika", 5, {}, null, () => 0.5);
+    expect(firstGrade.every((question) => question.grade === 2)).toBe(true);
+    expect(fifthGrade.every((question) => question.grade === 3)).toBe(true);
+  });
+
   it("upřednostní úlohu, ve které dítě chybuje", () => {
     const selected = selectQuestions(questions, 2, "cestina", 1, { c7: 3 }, null, () => 0);
     expect(selected[0].id).toBe("c7");

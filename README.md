@@ -7,9 +7,9 @@
 - úvodní nastavení jména, třídy, postavičky, barvy, denního cíle a rodičovského PINu;
 - 20 úloh z češtiny, 20 z matematiky a 15 z prvouky;
 - okamžité vyhodnocení odpovědi s přátelským vysvětlením;
-- souhrn výsledku, hvězdičky, mince, denní mise, série dní a šest odznaků;
+- souhrn výsledku se zvládnutými i doporučenými tématy, hvězdičky, mince, denní mise, série dní a šest odznaků;
 - adaptivní výběr, který upřednostňuje dříve chybně zodpovězené úlohy;
-- funkční obrázkové pexeso;
+- funkční obrázkové pexeso a přehled pěti dalších připravovaných logických her;
 - obchod se šesti odměnami a možnost nasadit odemčený doplněk;
 - rodičovská zóna chráněná čtyřmístným PINem;
 - statistiky podle předmětů, sedmidenní aktivita, doporučená témata a rodičovská nastavení;

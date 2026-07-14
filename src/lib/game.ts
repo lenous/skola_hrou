@@ -41,7 +41,13 @@ export function selectQuestions(
   const topicQuestions = topic ? subjectQuestions.filter((question) => question.topic === topic) : subjectQuestions;
   const pool = topicQuestions.length >= count ? topicQuestions : subjectQuestions;
   const exactGrade = pool.filter((question) => question.grade === grade);
-  const gradePool = exactGrade.length >= Math.min(count, pool.length) ? exactGrade : pool;
+  const closestDistance = Math.min(...pool.map((question) => Math.abs(question.grade - grade)));
+  const closestGrade = pool.filter((question) => Math.abs(question.grade - grade) === closestDistance);
+  const gradePool = exactGrade.length >= Math.min(count, pool.length)
+    ? exactGrade
+    : closestGrade.length >= Math.min(count, pool.length)
+      ? closestGrade
+      : pool;
 
   return [...gradePool]
     .map((question) => ({ question, priority: (mistakes[question.id] ?? 0) * 100 + random() }))
