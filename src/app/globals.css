@@ -538,6 +538,14 @@ select:focus-visible {
   margin-right: -0.8rem;
 }
 
+.scene-answer-character {
+  position: absolute;
+  bottom: 0.25rem;
+  left: 0.5rem;
+  z-index: 5;
+  width: 5.5rem;
+}
+
 .scene-guide-bubble {
   display: flex;
   max-width: calc(100vw - 8rem);
@@ -570,52 +578,6 @@ select:focus-visible {
 .result-guide-character {
   width: 7.5rem;
   margin-right: -1rem;
-}
-
-.answer-reaction {
-  position: absolute;
-  bottom: 0.75rem;
-  left: 50%;
-  z-index: 6;
-  display: flex;
-  width: max-content;
-  max-width: calc(100% - 1.5rem);
-  align-items: center;
-  gap: 0.65rem;
-  padding: 0.4rem 0.65rem 0.4rem 0.25rem;
-  border: 3px solid white;
-  border-radius: 1.25rem;
-  box-shadow: 0 14px 32px rgb(15 23 42 / 0.3);
-  transform: translateX(-50%);
-  animation: answer-reaction-pop 650ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
-}
-
-.answer-reaction-correct {
-  color: rgb(6 78 59);
-  background: linear-gradient(135deg, rgb(236 253 245 / 0.96), rgb(254 249 195 / 0.96));
-}
-
-.answer-reaction-try {
-  color: rgb(120 53 15);
-  background: linear-gradient(135deg, rgb(255 251 235 / 0.97), rgb(255 237 213 / 0.97));
-}
-
-.answer-reaction-guide {
-  width: 4.7rem;
-  margin-top: -1rem;
-  margin-bottom: -0.35rem;
-}
-
-.answer-reaction-player {
-  display: grid;
-  width: 2.35rem;
-  height: 2.35rem;
-  flex: 0 0 auto;
-  place-items: center;
-  border-radius: 999px;
-  background: white;
-  font-size: 1.35rem;
-  box-shadow: 0 5px 12px rgb(15 23 42 / 0.14);
 }
 
 .adventure-travel {
@@ -812,12 +774,6 @@ select:focus-visible {
   50% { transform: rotate(3deg) scale(1.025); }
 }
 
-@keyframes answer-reaction-pop {
-  0% { opacity: 0; transform: translateX(-50%) translateY(1rem) scale(0.76); }
-  70% { opacity: 1; transform: translateX(-50%) translateY(-0.15rem) scale(1.04); }
-  100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
-}
-
 @keyframes travel-image-zoom {
   from { transform: scale(1.03); }
   to { transform: scale(1.13); }
@@ -892,34 +848,16 @@ select:focus-visible {
     width: 4.7rem;
   }
 
+  .scene-answer-character {
+    width: 4.7rem;
+  }
+
   .scene-guide-bubble {
     max-width: calc(100vw - 6.75rem);
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  .answer-reaction {
-    gap: 0.45rem;
-    padding: 0.35rem 0.5rem 0.35rem 0.15rem;
-  }
-
-  .answer-reaction-guide {
-    width: 4rem;
-  }
-
-  .answer-reaction-player {
-    width: 2rem;
-    height: 2rem;
-    font-size: 1.15rem;
-  }
-
-  .answer-reaction strong {
-    font-size: 0.85rem;
-  }
-
-  .answer-reaction .text-xs {
-    font-size: 0.65rem;
-  }
 }
 
 @media (min-width: 641px) {

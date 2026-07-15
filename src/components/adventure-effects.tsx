@@ -58,27 +58,6 @@ export function SceneGuide({
   );
 }
 
-export function AnswerReaction({
-  avatar,
-  correct,
-  guide,
-}: {
-  avatar: string;
-  correct: boolean;
-  guide: AdventureGuide;
-}) {
-  return (
-    <div className={`answer-reaction ${correct ? "answer-reaction-correct" : "answer-reaction-try"}`} aria-hidden>
-      <AnimatedGuide guide={guide} mood={correct ? "celebrate" : "encourage"} className="answer-reaction-guide" />
-      <span>
-        <strong className="block">{correct ? "Jupí, správně!" : "Už známe řešení!"}</strong>
-        <span className="text-xs font-bold">{correct ? `${guide.name} slaví s tebou.` : `${guide.name} ti fandí dál.`}</span>
-      </span>
-      <span className="answer-reaction-player" aria-label="Tvoje postavička">{avatar}</span>
-    </div>
-  );
-}
-
 export function AdventureTravel({
   image,
   avatar,

@@ -6,7 +6,6 @@ import {
   AdventureTravel,
   ADVENTURE_TRAVEL_DURATION_MS,
   AnimatedGuide,
-  AnswerReaction,
   SceneGuide,
   type AdventureGuide,
 } from "@/components/adventure-effects";
@@ -323,7 +322,7 @@ export default function CityAdventure({
             <span key={`${icon}-${iconIndex}`} className={`city-scene-icon city-scene-icon-${iconIndex + 1} absolute ${scenePositions[iconIndex]} text-3xl drop-shadow-md sm:text-5xl`} aria-hidden>{icon}</span>
           ))}
           {!answered && <SceneGuide guide={cityGuide} avatar={state.profile.avatar} message={`Výzva ${index + 1} začíná!`} />}
-          {answered && <AnswerReaction avatar={state.profile.avatar} correct={correct} guide={cityGuide} />}
+          {answered && <AnimatedGuide guide={cityGuide} mood={correct ? "celebrate" : "encourage"} className="scene-answer-character" decorative />}
         </div>
 
         <div className="p-5 sm:p-9">

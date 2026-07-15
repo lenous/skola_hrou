@@ -6,7 +6,6 @@ import {
   AdventureTravel,
   ADVENTURE_TRAVEL_DURATION_MS,
   AnimatedGuide,
-  AnswerReaction,
   SceneGuide,
   type AdventureGuide,
 } from "@/components/adventure-effects";
@@ -326,7 +325,7 @@ export default function WorldAdventure({ world, state, topic, stopIndex, progres
           <div className="absolute inset-0 z-[1] bg-gradient-to-t from-slate-950/65 via-slate-900/10 to-white/5" />
           {visualIcons.map((icon, iconIndex) => <span key={`${icon}-${iconIndex}`} className={`city-scene-icon city-scene-icon-${iconIndex + 1} absolute ${scenePositions[iconIndex]} text-3xl drop-shadow-md sm:text-5xl`} aria-hidden>{icon}</span>)}
           {!answered && <SceneGuide guide={config.guide} avatar={state.profile.avatar} message={`Výzva ${index + 1} začíná!`} />}
-          {answered && <AnswerReaction avatar={state.profile.avatar} correct={correct} guide={config.guide} />}
+          {answered && <AnimatedGuide guide={config.guide} mood={correct ? "celebrate" : "encourage"} className="scene-answer-character" decorative />}
         </div>
         <div className="p-5 sm:p-9">
           {previewVisible && challenge.preview ? <div className="memory-preview text-center"><p className="eyebrow">Rychlá paměťová výzva</p><h1 ref={headingRef} tabIndex={-1} className="text-2xl font-black outline-none sm:text-3xl">Zapamatuj si obrázky</h1><div className="mt-6 whitespace-pre-line rounded-3xl bg-gradient-to-br from-violet-100 via-white to-cyan-100 px-4 py-8 text-4xl leading-relaxed shadow-inner sm:text-6xl" aria-label="Obrázky k zapamatování">{challenge.preview}</div><div className="memory-preview-timer mt-5 h-2 overflow-hidden rounded-full bg-violet-100" aria-hidden><span className="block h-full rounded-full bg-gradient-to-r from-violet-600 to-cyan-500" /></div><p className="mt-3 text-sm font-bold text-slate-500">Za chvíli se obrázky schovají.</p><button className="primary-button mt-5 w-full" onClick={() => setPreviewVisible(false)}>Už si pamatuji 👀</button></div> : <><p className="eyebrow">{challenge.title}</p><h1 ref={headingRef} tabIndex={-1} className="text-2xl font-black leading-snug outline-none sm:text-3xl">{challenge.prompt}</h1>
