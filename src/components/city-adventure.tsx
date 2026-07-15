@@ -2,7 +2,14 @@
 
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AdventureTravel, AnswerReaction } from "@/components/adventure-effects";
+import {
+  AdventureTravel,
+  ADVENTURE_TRAVEL_DURATION_MS,
+  AnimatedGuide,
+  AnswerReaction,
+  SceneGuide,
+  type AdventureGuide,
+} from "@/components/adventure-effects";
 import { selectCityChallenges } from "@/data/city-challenges";
 import { mixAdventureOptions } from "@/lib/adventure";
 import { calculateRewards } from "@/lib/game";
@@ -79,6 +86,11 @@ const citySceneImages = [
   "/scenes/city/city-5.webp",
 ];
 
+const cityGuide: AdventureGuide = {
+  name: "Sova Rozárka",
+  sprite: "/characters/city-owl-sprite.webp",
+};
+
 export default function CityAdventure({
   state,
   topic,
@@ -124,7 +136,7 @@ export default function CityAdventure({
       setAnswered(false);
       setCorrect(false);
       setTraveling(false);
-    }, 1050);
+    }, ADVENTURE_TRAVEL_DURATION_MS);
     return () => window.clearTimeout(timeout);
   }, [traveling]);
 
@@ -148,6 +160,7 @@ export default function CityAdventure({
               className="city-intro-image object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent" />
+            <AnimatedGuide guide={cityGuide} className="intro-guide-character" />
             <div className="city-guide-bubble absolute bottom-3 left-3 right-3 rounded-2xl bg-white/90 p-3 shadow-xl backdrop-blur sm:bottom-5 sm:left-auto sm:right-5 sm:max-w-sm sm:rounded-3xl sm:p-4">
               <p className="font-black text-violet-800">🦉 Sova Rozárka říká:</p>
               <p className="mt-1 text-sm font-bold text-slate-700">„Nasedni! Každá správná odpověď rozsvítí kousek města.“</p>
@@ -199,7 +212,10 @@ export default function CityAdventure({
               <span className="absolute bottom-[16%] right-[18%] text-4xl">🎉</span>
             </div>
             <div className="relative z-10">
-              <div className="city-result-avatar mx-auto grid size-24 place-items-center rounded-full border-4 border-white bg-white/80 text-6xl shadow-xl">{state.profile.avatar}</div>
+              <div className="result-character-pair">
+                <AnimatedGuide guide={cityGuide} mood="celebrate" className="result-guide-character" />
+                <div className="city-result-avatar grid size-24 place-items-center rounded-full border-4 border-white bg-white/80 text-6xl shadow-xl">{state.profile.avatar}</div>
+              </div>
               <p className="eyebrow mt-5">Tramvaj dojela do cíle</p>
               <h1 className="text-3xl font-black sm:text-4xl">{percent === 100 ? "Městský mistr poznání!" : percent >= 60 ? "Skvělá objevitelská jízda!" : "Nové objevy jsou tvoje!"}</h1>
               <p className="mt-2 font-bold text-slate-700">Dokončeno všech 5 výzev na téma {topic}.</p>
@@ -275,11 +291,12 @@ export default function CityAdventure({
           image={sceneImage}
           avatar={state.profile.avatar}
           vehicle="🚋"
+          guide={cityGuide}
           message="Tramvaj jede k dalšímu objevu"
           nextStep={index + 2}
         />
       )}
-      <main className="mx-auto max-w-4xl px-3 py-4 sm:px-6 sm:py-10">
+      <main className="mx-auto max-w-4xl px-3 py-4 sm:px-6 sm:py-10" inert={traveling ? true : undefined} aria-hidden={traveling || undefined}>
       <div className="mb-3 flex items-center justify-between gap-2 sm:mb-5 sm:gap-3">
         <button className="secondary-button px-3 py-2 text-sm sm:px-4 sm:text-base" onClick={onBack}>← Mapa</button>
         <div className="max-w-[65%] rounded-full bg-white px-3 py-2 text-center text-xs font-black text-violet-700 shadow-sm sm:px-4 sm:text-sm">{scene.name} · {index + 1}/5</div>
@@ -305,11 +322,8 @@ export default function CityAdventure({
           {visualIcons.map((icon, iconIndex) => (
             <span key={`${icon}-${iconIndex}`} className={`city-scene-icon city-scene-icon-${iconIndex + 1} absolute ${scenePositions[iconIndex]} text-3xl drop-shadow-md sm:text-5xl`} aria-hidden>{icon}</span>
           ))}
-          {!answered && <div className="city-helper absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border-2 border-white bg-white/90 px-3 py-2 font-black shadow-lg sm:bottom-5 sm:px-4">
-            <span className="text-xl sm:text-2xl" aria-hidden>{state.profile.avatar}</span>
-            <span className="whitespace-nowrap text-xs sm:text-sm">Výzva {index + 1} začíná!</span>
-          </div>}
-          {answered && <AnswerReaction avatar={state.profile.avatar} correct={correct} />}
+          {!answered && <SceneGuide guide={cityGuide} avatar={state.profile.avatar} message={`Výzva ${index + 1} začíná!`} />}
+          {answered && <AnswerReaction avatar={state.profile.avatar} correct={correct} guide={cityGuide} />}
         </div>
 
         <div className="p-5 sm:p-9">

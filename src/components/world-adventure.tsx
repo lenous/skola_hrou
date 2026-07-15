@@ -2,7 +2,14 @@
 
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AdventureTravel, AnswerReaction } from "@/components/adventure-effects";
+import {
+  AdventureTravel,
+  ADVENTURE_TRAVEL_DURATION_MS,
+  AnimatedGuide,
+  AnswerReaction,
+  SceneGuide,
+  type AdventureGuide,
+} from "@/components/adventure-effects";
 import { selectForestChallenges } from "@/data/forest-challenges";
 import { selectIslandChallenges } from "@/data/island-challenges";
 import { selectWorkshopChallenges } from "@/data/workshop-challenges";
@@ -44,6 +51,7 @@ const worldConfig: Record<WorldId, {
   travelIcon: string;
   travelMessage: string;
   sceneImages: string[];
+  guide: AdventureGuide;
 }> = {
   forest: {
     subject: "cestina",
@@ -51,8 +59,8 @@ const worldConfig: Record<WorldId, {
     eyebrow: "Dobrodružná čeština pro 3. třídu",
     titlePrefix: "Stezka do",
     vehicle: "🦊",
-    guideIcon: "🦉",
-    guideName: "Sova Běla",
+    guideIcon: "🦊",
+    guideName: "Liška Lili",
     quote: "Každé správně objevené slovo rozsvítí další lucernu v lese.",
     startLabel: "Vstoupit do kouzelného lesa",
     finishLabel: "Lesní stezka je dokončena",
@@ -66,6 +74,7 @@ const worldConfig: Record<WorldId, {
       "/scenes/forest/forest-4.webp",
       "/scenes/forest/forest-5.webp",
     ],
+    guide: { name: "Liška Lili", sprite: "/characters/forest-fox-sprite.webp" },
   },
   island: {
     subject: "matematika",
@@ -73,8 +82,8 @@ const worldConfig: Record<WorldId, {
     eyebrow: "Číselná výprava pro 3. třídu",
     titlePrefix: "Plavba na",
     vehicle: "⛵",
-    guideIcon: "🐰",
-    guideName: "Kapitán Ušák",
+    guideIcon: "🦜",
+    guideName: "Papoušek Piko",
     quote: "Každý vyřešený příklad nás přiblíží k ostrovnímu pokladu.",
     startLabel: "Vyplout za číselným pokladem",
     finishLabel: "Loď doplula k pokladu",
@@ -88,6 +97,7 @@ const worldConfig: Record<WorldId, {
       "/scenes/island/island-4.webp",
       "/scenes/island/island-5.webp",
     ],
+    guide: { name: "Papoušek Piko", sprite: "/characters/island-parrot-sprite.webp" },
   },
   workshop: {
     subject: "logika",
@@ -95,8 +105,8 @@ const worldConfig: Record<WorldId, {
     eyebrow: "Chytré hlavolamy pro 3. třídu",
     titlePrefix: "Stroj pro",
     vehicle: "⚙️",
-    guideIcon: "🛠️",
-    guideName: "Mistr Vrtulka",
+    guideIcon: "🤖",
+    guideName: "Robot Riki",
     quote: "Každý hlavolam roztočí další kolečko našeho tajemného stroje.",
     startLabel: "Zapnout hlavolamový stroj",
     finishLabel: "Tajemný stroj je spuštěný",
@@ -110,6 +120,7 @@ const worldConfig: Record<WorldId, {
       "/scenes/workshop/workshop-4.webp",
       "/scenes/workshop/workshop-5.webp",
     ],
+    guide: { name: "Robot Riki", sprite: "/characters/workshop-robot-sprite.webp" },
   },
 };
 
@@ -210,7 +221,7 @@ export default function WorldAdventure({ world, state, topic, stopIndex, progres
       setCorrect(false);
       setContinueReady(false);
       setTraveling(false);
-    }, 1050);
+    }, ADVENTURE_TRAVEL_DURATION_MS);
     return () => window.clearTimeout(timeout);
   }, [challenges, index, traveling]);
 
@@ -228,6 +239,7 @@ export default function WorldAdventure({ world, state, topic, stopIndex, progres
           <div className="relative min-h-56 sm:min-h-80 md:min-h-[31rem]">
             <Image src={config.image} alt={`Průvodci vyrážejí do světa ${scene.name}`} fill priority sizes="(max-width: 768px) 100vw, 58vw" className="city-intro-image object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent" />
+            <AnimatedGuide guide={config.guide} className="intro-guide-character" />
             <div className="city-guide-bubble absolute bottom-3 left-3 right-3 rounded-2xl bg-white/90 p-3 shadow-xl backdrop-blur sm:bottom-5 sm:left-auto sm:right-5 sm:max-w-sm sm:rounded-3xl sm:p-4">
               <p className="font-black text-violet-800">{config.guideIcon} {config.guideName} říká:</p>
               <p className="mt-1 text-sm font-bold text-slate-700">„{config.quote}“</p>
@@ -258,7 +270,7 @@ export default function WorldAdventure({ world, state, topic, stopIndex, progres
         <section className="city-result soft-card overflow-hidden text-center" role="status" aria-live="polite">
           <div className={`relative overflow-hidden bg-gradient-to-br ${scene.background} px-6 py-10 sm:py-14`}>
             <div className="city-celebration absolute inset-0" aria-hidden><span className="absolute left-[8%] top-[15%] text-4xl">🎈</span><span className="absolute right-[10%] top-[22%] text-4xl">✨</span><span className="absolute bottom-[12%] left-[20%] text-4xl">⭐</span><span className="absolute bottom-[16%] right-[18%] text-4xl">🎉</span></div>
-            <div className="relative z-10"><div className="city-result-avatar mx-auto grid size-24 place-items-center rounded-full border-4 border-white bg-white/80 text-6xl shadow-xl">{state.profile.avatar}</div><p className="eyebrow mt-5">{config.finishLabel}</p><h1 ref={resultHeadingRef} tabIndex={-1} className="text-3xl font-black outline-none sm:text-4xl">{percent === 100 ? "Mistrovská výprava!" : percent >= 60 ? "Skvělá dobrodružná cesta!" : "Každý objev tě posouvá dál!"}</h1><p className="mt-2 font-bold text-slate-700">Dokončeno všech 5 výzev na téma {topic}.</p></div>
+            <div className="relative z-10"><div className="result-character-pair"><AnimatedGuide guide={config.guide} mood="celebrate" className="result-guide-character" /><div className="city-result-avatar grid size-24 place-items-center rounded-full border-4 border-white bg-white/80 text-6xl shadow-xl">{state.profile.avatar}</div></div><p className="eyebrow mt-5">{config.finishLabel}</p><h1 ref={resultHeadingRef} tabIndex={-1} className="text-3xl font-black outline-none sm:text-4xl">{percent === 100 ? "Mistrovská výprava!" : percent >= 60 ? "Skvělá dobrodružná cesta!" : "Každý objev tě posouvá dál!"}</h1><p className="mt-2 font-bold text-slate-700">Dokončeno všech 5 výzev na téma {topic}.</p></div>
           </div>
           <div className="p-6 sm:p-9"><div className="grid grid-cols-3 gap-3"><ResultStat value={`${correctCount}/5`} label="správně" /><ResultStat value={`+${result.stars}`} label="hvězdiček" /><ResultStat value={`+${result.coins}`} label="mincí" /></div>{unlockedNext && <div className={`city-unlock mt-6 rounded-3xl bg-gradient-to-r ${config.unlockGradient} p-5 text-left text-white shadow-xl`} role="status"><span className="mr-3 text-3xl" aria-hidden>🔓</span><strong>{stopIndex === 6 ? "Celá mapa je dokončená!" : `Odemkla se zastávka ${stopIndex + 2}!`}</strong><span className="ml-2" aria-hidden>✨</span></div>}<button className="primary-button mt-7 w-full" onClick={onBack}>Zpět na mapu a pokračovat →</button></div>
         </section>
@@ -300,11 +312,12 @@ export default function WorldAdventure({ world, state, topic, stopIndex, progres
           image={sceneImage}
           avatar={state.profile.avatar}
           vehicle={config.travelIcon}
+          guide={config.guide}
           message={config.travelMessage}
           nextStep={index + 2}
         />
       )}
-      <main className="mx-auto max-w-4xl px-3 py-4 sm:px-6 sm:py-10">
+      <main className="mx-auto max-w-4xl px-3 py-4 sm:px-6 sm:py-10" inert={traveling ? true : undefined} aria-hidden={traveling || undefined}>
       <div className="mb-3 flex items-center justify-between gap-2 sm:mb-5 sm:gap-3"><button className="secondary-button px-3 py-2 text-sm sm:px-4 sm:text-base" onClick={onBack}>← Mapa</button><div className="max-w-[65%] rounded-full bg-white px-3 py-2 text-center text-xs font-black text-violet-700 shadow-sm sm:px-4 sm:text-sm">{scene.name} · {index + 1}/5</div></div>
       <section className="city-route soft-card relative mb-3 overflow-hidden px-3 pb-3 pt-11 sm:mb-5 sm:px-4 sm:pb-4 sm:pt-12" aria-label={`Cesta, zastávka ${index + 1} z 5`}><div className="absolute left-[6%] right-[6%] top-[3.75rem] h-2 rounded-full bg-slate-200 sm:top-16" /><div className="absolute left-[6%] top-[3.75rem] h-2 rounded-full bg-gradient-to-r from-violet-500 to-emerald-400 transition-all duration-700 sm:top-16" style={{ width: `${index * 22}%` }} /><div className="city-tram absolute top-4 -translate-x-1/2 text-3xl transition-all duration-700 sm:top-5 sm:text-4xl" style={{ left: `${travelLeft}%` }} aria-hidden>{config.vehicle}</div><div className="relative flex justify-between">{challenges.map((item, stop) => <div key={item.id} className="flex w-10 flex-col items-center gap-2 text-center sm:w-12"><span className={`grid size-8 place-items-center rounded-full border-4 border-white text-xs font-black shadow ${stop < index ? "bg-emerald-500 text-white" : stop === index ? "city-station-current bg-amber-400 text-amber-950" : "bg-slate-200 text-slate-500"}`}>{stop < index ? "✓" : stop + 1}</span></div>)}</div></section>
       <section className="soft-card overflow-hidden">
@@ -312,8 +325,8 @@ export default function WorldAdventure({ world, state, topic, stopIndex, progres
           <Image src={sceneImage} alt="" fill sizes="(max-width: 768px) 100vw, 896px" className="adventure-scene-image object-cover" aria-hidden />
           <div className="absolute inset-0 z-[1] bg-gradient-to-t from-slate-950/65 via-slate-900/10 to-white/5" />
           {visualIcons.map((icon, iconIndex) => <span key={`${icon}-${iconIndex}`} className={`city-scene-icon city-scene-icon-${iconIndex + 1} absolute ${scenePositions[iconIndex]} text-3xl drop-shadow-md sm:text-5xl`} aria-hidden>{icon}</span>)}
-          {!answered && <div className="city-helper absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border-2 border-white bg-white/90 px-3 py-2 font-black shadow-lg sm:bottom-5 sm:px-4"><span className="text-xl sm:text-2xl" aria-hidden>{state.profile.avatar}</span><span className="whitespace-nowrap text-xs sm:text-sm">Výzva {index + 1} začíná!</span></div>}
-          {answered && <AnswerReaction avatar={state.profile.avatar} correct={correct} />}
+          {!answered && <SceneGuide guide={config.guide} avatar={state.profile.avatar} message={`Výzva ${index + 1} začíná!`} />}
+          {answered && <AnswerReaction avatar={state.profile.avatar} correct={correct} guide={config.guide} />}
         </div>
         <div className="p-5 sm:p-9">
           {previewVisible && challenge.preview ? <div className="memory-preview text-center"><p className="eyebrow">Rychlá paměťová výzva</p><h1 ref={headingRef} tabIndex={-1} className="text-2xl font-black outline-none sm:text-3xl">Zapamatuj si obrázky</h1><div className="mt-6 whitespace-pre-line rounded-3xl bg-gradient-to-br from-violet-100 via-white to-cyan-100 px-4 py-8 text-4xl leading-relaxed shadow-inner sm:text-6xl" aria-label="Obrázky k zapamatování">{challenge.preview}</div><div className="memory-preview-timer mt-5 h-2 overflow-hidden rounded-full bg-violet-100" aria-hidden><span className="block h-full rounded-full bg-gradient-to-r from-violet-600 to-cyan-500" /></div><p className="mt-3 text-sm font-bold text-slate-500">Za chvíli se obrázky schovají.</p><button className="primary-button mt-5 w-full" onClick={() => setPreviewVisible(false)}>Už si pamatuji 👀</button></div> : <><p className="eyebrow">{challenge.title}</p><h1 ref={headingRef} tabIndex={-1} className="text-2xl font-black leading-snug outline-none sm:text-3xl">{challenge.prompt}</h1>
