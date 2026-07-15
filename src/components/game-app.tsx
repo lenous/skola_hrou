@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import CityAdventure from "@/components/city-adventure";
 import WorldAdventure from "@/components/world-adventure";
 import { badges as badgeCatalog } from "@/data/badges";
@@ -263,7 +263,7 @@ export default function GameApp() {
         />
       )}
       {screen.name === "home" && (
-        <nav className="fixed inset-x-0 bottom-0 z-20 mx-auto flex max-w-md justify-around rounded-t-3xl border border-slate-200 bg-white/95 px-4 py-3 shadow-[0_-8px_30px_rgba(15,23,42,0.08)] backdrop-blur sm:bottom-5 sm:rounded-3xl" aria-label="Hlavní navigace">
+        <nav className="mobile-nav fixed inset-x-0 bottom-0 z-20 mx-auto flex max-w-md justify-around rounded-t-3xl border border-slate-200 bg-white/95 px-3 pt-2 shadow-[0_-8px_30px_rgba(15,23,42,0.08)] backdrop-blur sm:bottom-5 sm:rounded-3xl sm:px-4 sm:py-3" aria-label="Hlavní navigace">
           <button className="nav-button text-emerald-700" onClick={() => setScreen({ name: "home" })}><span>🏡</span>Domů</button>
           <button className="nav-button" onClick={() => setScreen({ name: "rewards" })}><span>🎁</span>Odměny</button>
           <button className="nav-button" onClick={() => setScreen({ name: "map", subject: "logika" })}><span>🧩</span>Hlavolamy</button>
@@ -275,16 +275,16 @@ export default function GameApp() {
 
 function Header({ state, onHome, onParent }: { state: GameState; onHome: () => void; onParent: () => void }) {
   return (
-    <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-[#f8faf5]/90 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-        <button onClick={onHome} className="flex items-center gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-600" aria-label="Přejít domů">
-          <span className="grid size-10 place-items-center rounded-2xl text-xl shadow-sm" style={{ backgroundColor: state.profile.color }}>🦉</span>
-          <span className="text-left leading-tight"><strong className="block text-lg text-slate-900">Škola hrou</strong><span className="text-xs font-semibold text-emerald-700">Každý den nový objev</span></span>
+    <header className="app-header sticky top-0 z-20 border-b border-slate-200/80 bg-[#f8faf5]/90 backdrop-blur">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2 sm:px-6 sm:py-3">
+        <button onClick={onHome} className="flex min-w-0 items-center gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-600" aria-label="Přejít domů">
+          <span className="grid size-9 shrink-0 place-items-center rounded-xl text-lg shadow-sm sm:size-10 sm:rounded-2xl sm:text-xl" style={{ backgroundColor: state.profile.color }}>🦉</span>
+          <span className="min-w-0 text-left leading-tight"><strong className="block whitespace-nowrap text-base text-slate-900 sm:text-lg">Škola hrou</strong><span className="hidden text-xs font-semibold text-emerald-700 sm:block">Každý den nový objev</span></span>
         </button>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <div className="stat-pill" aria-label={`${state.stars} hvězdiček`}>⭐ <strong>{state.stars}</strong></div>
           <div className="stat-pill" aria-label={`${state.coins} mincí`}>🪙 <strong>{state.coins}</strong></div>
-          <button onClick={onParent} className="grid size-10 place-items-center rounded-full bg-white text-lg shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5" aria-label="Rodičovská zóna">⚙️</button>
+          <button onClick={onParent} className="grid size-9 place-items-center rounded-full bg-white text-base shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 sm:size-10 sm:text-lg" aria-label="Rodičovská zóna">⚙️</button>
         </div>
       </div>
     </header>
@@ -356,34 +356,34 @@ function Dashboard({ state, onSubject, onRewards }: { state: GameState; onSubjec
   const recentBadges = (state.badges ?? []).slice(-3).reverse().map((id) => badgeCatalog.find((badge) => badge.id === id)).filter(Boolean) as typeof badgeCatalog;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-32 pt-6 sm:px-6 sm:pt-10">
-      <section className="relative min-h-[23rem] overflow-hidden rounded-[2rem] text-white shadow-xl shadow-emerald-100">
+    <main className="mx-auto max-w-6xl px-3 pb-32 pt-4 sm:px-6 sm:pt-10">
+      <section className="relative min-h-[18rem] overflow-hidden rounded-[1.5rem] text-white shadow-xl shadow-emerald-100 sm:min-h-[23rem] sm:rounded-[2rem]">
         <Image src="/illustrations/adventure-friends.png" alt="Zvířecí kamarádi před kouzelnou školou" fill priority sizes="(max-width: 1152px) 100vw, 1152px" className="object-cover object-[67%_center]" />
         <div className="absolute inset-0 bg-gradient-to-r from-emerald-950/95 via-emerald-950/70 to-emerald-950/5" />
-        <div className="relative z-10 flex min-h-[23rem] max-w-xl flex-col justify-center p-6 sm:p-9">
+        <div className="relative z-10 flex min-h-[18rem] max-w-xl flex-col justify-center p-5 sm:min-h-[23rem] sm:p-9">
           <p className="mb-1 font-bold text-emerald-100">Ahoj, {state.profile.name}! 👋</p>
-          <h1 className="text-3xl font-black tracking-tight sm:text-5xl">Co dnes společně objevíme?</h1>
-          <p className="mt-3 max-w-xl text-emerald-50">Stačí pár minut. Každá odpověď posune tvoji výpravu o kousek dál.</p>
-          <button className="mt-6 w-fit rounded-2xl bg-white px-6 py-3 font-black text-emerald-700 shadow-lg transition hover:-translate-y-0.5" onClick={() => onSubject(continueSubject)}>Pokračovat: {subjectLabel(continueSubject)} <span aria-hidden>→</span></button>
+          <h1 className="text-[1.75rem] font-black leading-tight tracking-tight sm:text-5xl">Co dnes společně objevíme?</h1>
+          <p className="mt-2 max-w-xl text-sm text-emerald-50 sm:mt-3 sm:text-base">Stačí pár minut. Každá odpověď posune tvoji výpravu o kousek dál.</p>
+          <button className="mt-5 w-full rounded-2xl bg-white px-5 py-3 font-black text-emerald-700 shadow-lg transition hover:-translate-y-0.5 sm:mt-6 sm:w-fit sm:px-6" onClick={() => onSubject(continueSubject)}>Pokračovat: {subjectLabel(continueSubject)} <span aria-hidden>→</span></button>
         </div>
         {equipped && <div className="absolute right-4 top-4 z-10 grid size-14 place-items-center rounded-2xl bg-white/90 text-3xl shadow-lg" aria-label={`Nasazená odměna: ${equipped.name}`}>{equipped.icon}</div>}
       </section>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.6fr_1fr]">
-        <section className="soft-card grid overflow-hidden sm:grid-cols-[1fr_12rem]">
-          <div className="p-5 sm:p-7">
-            <div className="mb-5 flex items-end justify-between"><div><p className="eyebrow">Dnešní mise</p><h2 className="text-xl font-black">Vyřeš 5 úloh</h2></div><span className="rounded-xl bg-amber-100 px-3 py-2 text-sm font-black text-amber-800">+10 🪙</span></div>
+        <section className="soft-card grid grid-cols-[6.5rem_1fr] overflow-hidden sm:grid-cols-[1fr_12rem]">
+          <div className="p-4 sm:p-7">
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-2 sm:mb-5"><div><p className="eyebrow">Dnešní mise</p><h2 className="text-lg font-black sm:text-xl">Vyřeš 5 úloh</h2></div><span className="rounded-xl bg-amber-100 px-2.5 py-1.5 text-xs font-black text-amber-800 sm:px-3 sm:py-2 sm:text-sm">+10 🪙</span></div>
             <div className="h-4 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={state.dailyMission.progress} aria-valuemin={0} aria-valuemax={state.dailyMission.target} aria-label="Průběh denní mise"><div className="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-400 transition-all" style={{ width: `${missionPercent}%` }} /></div>
             <div className="mt-3 flex justify-between text-sm font-bold text-slate-500"><span>{state.dailyMission.claimed ? "Mise splněna! 🎉" : "Jen tak dál!"}</span><span>{state.dailyMission.progress}/{state.dailyMission.target}</span></div>
           </div>
-          <div className="relative order-first min-h-40 overflow-hidden sm:order-last sm:min-h-full"><Image src="/illustrations/daily-treasure.png" alt="Sova a liška objevily truhlu s odměnou" fill sizes="(max-width: 640px) 100vw, 192px" className="object-cover object-[68%_center]" /></div>
+          <div className="relative order-first min-h-40 overflow-hidden sm:order-last sm:min-h-full"><Image src="/illustrations/daily-treasure.png" alt="Sova a liška objevily truhlu s odměnou" fill sizes="(max-width: 640px) 104px, 192px" className="object-cover object-[68%_center]" /></div>
         </section>
         <section className="soft-card flex items-center gap-5 p-5 sm:p-7"><div className="grid size-16 shrink-0 place-items-center rounded-2xl bg-orange-100 text-3xl">🔥</div><div><p className="eyebrow">Série</p><p className="text-3xl font-black">{state.streak} {state.streak === 1 ? "den" : state.streak < 5 ? "dny" : "dní"}</p><p className="text-sm text-slate-500">Pravidelnost je tvoje superschopnost.</p></div></section>
       </div>
 
-      <section className="mt-10">
+      <section className="mt-8 sm:mt-10">
         <div className="mb-5"><p className="eyebrow">Herní mapa</p><h2 className="text-2xl font-black sm:text-3xl">Vyber si dobrodružství</h2></div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {subjectCards.map((card) => {
             const enabled = state.enabledSubjects.includes(card.id);
             const stats = state.bySubject[card.id];
@@ -398,7 +398,7 @@ function Dashboard({ state, onSubject, onRewards }: { state: GameState; onSubjec
                 className="subject-card text-left text-white disabled:cursor-not-allowed disabled:opacity-45"
                 style={{ backgroundImage: `linear-gradient(180deg, rgb(15 23 42 / 0.08), rgb(15 23 42 / 0.88)), url(${card.image})` }}
               >
-                <span className="subject-icon" aria-hidden>{card.icon}</span><span className="mt-7 block text-xs font-black uppercase tracking-[0.16em] text-white/85">{card.label}</span><strong className="mt-1 block text-xl text-white drop-shadow">{card.title}</strong><span className="mt-4 flex items-center justify-between text-sm font-bold text-white"><span>{progress}/{maxStops} zastávek · {stats.attempted ? `${rate} %` : "start"}</span><span className="grid size-8 place-items-center rounded-full bg-white/85 text-slate-900">→</span></span><span className="mt-3 block h-2 overflow-hidden rounded-full bg-white/25"><span className="block h-full rounded-full bg-amber-300 transition-all" style={{ width: `${(progress / maxStops) * 100}%` }} /></span>
+                <span className="subject-icon" aria-hidden>{card.icon}</span><span className="mt-4 block text-[0.65rem] font-black uppercase tracking-[0.12em] text-white/85 sm:mt-7 sm:text-xs sm:tracking-[0.16em]">{card.label}</span><strong className="mt-1 block text-lg leading-tight text-white drop-shadow sm:text-xl">{card.title}</strong><span className="mt-3 flex items-center justify-between gap-1 text-xs font-bold text-white sm:mt-4 sm:text-sm"><span><span className="sm:hidden">{progress}/{maxStops} · {stats.attempted ? `${rate} %` : "start"}</span><span className="hidden sm:inline">{progress}/{maxStops} zastávek · {stats.attempted ? `${rate} %` : "start"}</span></span><span className="grid size-7 shrink-0 place-items-center rounded-full bg-white/85 text-slate-900 sm:size-8">→</span></span><span className="mt-2 block h-2 overflow-hidden rounded-full bg-white/25 sm:mt-3"><span className="block h-full rounded-full bg-amber-300 transition-all" style={{ width: `${(progress / maxStops) * 100}%` }} /></span>
               </button>
             );
           })}
@@ -408,7 +408,7 @@ function Dashboard({ state, onSubject, onRewards }: { state: GameState; onSubjec
       <div className="mt-8 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <section className="soft-card p-5 sm:p-7">
           <div className="mb-5 flex items-center justify-between"><div><p className="eyebrow">Posledních 7 dní</p><h2 className="text-xl font-black">Tvoje pravidelnost</h2></div><span className="text-2xl" aria-hidden>🌱</span></div>
-          <div className="grid grid-cols-7 gap-2">{week.map((day) => <div key={day.key} className="text-center"><div className={`mx-auto grid size-10 place-items-center rounded-full text-lg ${day.active ? "bg-emerald-500 text-white shadow-md shadow-emerald-200" : "bg-slate-100 text-slate-300"}`}>{day.active ? "✓" : "·"}</div><span className="mt-2 block text-xs font-bold uppercase text-slate-500">{day.label}</span></div>)}</div>
+          <div className="grid grid-cols-7 gap-1 sm:gap-2">{week.map((day) => <div key={day.key} className="text-center"><div className={`mx-auto grid size-8 place-items-center rounded-full text-base sm:size-10 sm:text-lg ${day.active ? "bg-emerald-500 text-white shadow-md shadow-emerald-200" : "bg-slate-100 text-slate-300"}`}>{day.active ? "✓" : "·"}</div><span className="mt-2 block text-[0.65rem] font-bold uppercase text-slate-500 sm:text-xs">{day.label}</span></div>)}</div>
         </section>
         <button onClick={onRewards} className="group soft-card flex items-center gap-4 overflow-hidden p-4 text-left transition hover:-translate-y-1 hover:shadow-xl"><div className="relative min-h-28 w-28 shrink-0 overflow-hidden rounded-2xl"><Image src="/illustrations/reward-shop.png" alt="Kouzelný obchod s odměnami" fill sizes="112px" className="object-cover object-[72%_center] transition group-hover:scale-110" /></div><div><p className="eyebrow">Obchod s odměnami</p><h2 className="text-xl font-black">Máš {state.coins} mincí</h2><p className="mt-1 text-sm text-slate-500">Odemkni parťákovi nový doplněk.</p></div></button>
       </div>
@@ -429,6 +429,7 @@ function AdventureMap({ state, subject, animateFrom, onBack, onTopic, onLogic }:
   const currentIndex = Math.min(progress, maxStops - 1);
   const [playerIndex, setPlayerIndex] = useState(() => animateFrom !== undefined && progress > animateFrom ? Math.min(animateFrom, maxStops - 1) : currentIndex);
   const [showUnlock, setShowUnlock] = useState(false);
+  const mapViewportRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (animateFrom === undefined || progress <= animateFrom) return;
@@ -447,50 +448,65 @@ function AdventureMap({ state, subject, animateFrom, onBack, onTopic, onLogic }:
     };
   }, [animateFrom, currentIndex, maxStops, progress]);
 
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      const viewport = mapViewportRef.current;
+      if (!viewport || viewport.scrollWidth <= viewport.clientWidth) return;
+      const stopLeft = Number.parseFloat(mapStopPositions[subject][playerIndex].left) / 100;
+      const target = Math.max(0, viewport.scrollWidth * stopLeft - viewport.clientWidth / 2);
+      viewport.scrollTo({ left: target, behavior: animateFrom === undefined ? "auto" : "smooth" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [animateFrom, playerIndex, subject]);
+
   const playerPosition = mapStopPositions[subject][playerIndex];
 
   return (
     <main className="mx-auto max-w-7xl px-3 py-5 sm:px-6 sm:py-9">
-      <div className="mb-5 flex items-center justify-between gap-4">
-        <button className="secondary-button px-4 py-2" onClick={onBack}>← Zpět</button>
-        <div className="text-right"><p className="eyebrow">{card.label}</p><h1 className="text-2xl font-black sm:text-4xl">{card.title}</h1></div>
+      <div className="mb-4 flex items-center justify-between gap-3 sm:mb-5 sm:gap-4">
+        <button className="secondary-button shrink-0 px-3 py-2 text-sm sm:px-4 sm:text-base" onClick={onBack}>← Zpět</button>
+        <div className="min-w-0 text-right"><p className="eyebrow">{card.label}</p><h1 className="text-xl font-black leading-tight sm:text-4xl">{card.title}</h1></div>
       </div>
-      <section className="overflow-hidden rounded-[1.5rem] bg-slate-900 shadow-2xl sm:rounded-[2rem]" aria-label={`Mapa ${card.title}`}>
-        <div className="relative aspect-[16/9] min-h-[19rem] w-full overflow-hidden">
-          <Image src={card.image} alt={`Ilustrovaná mapa ${card.title}`} fill priority sizes="(max-width: 1280px) 100vw, 1280px" className="object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/25 via-transparent to-white/5" />
-          <div className="absolute left-3 top-3 z-20 rounded-full bg-white/90 px-3 py-2 text-xs font-black text-slate-800 shadow-lg backdrop-blur sm:left-5 sm:top-5 sm:text-sm">⭐ {progress}/{maxStops} hotovo</div>
-          {stops.map((stop, index) => {
-            const completed = index < progress && index < maxStops;
-            const current = index === progress && index < maxStops;
-            const available = index <= progress;
-            const position = mapStopPositions[subject][index];
-            return (
-              <button
-                 key={stop.label}
-                 disabled={!available}
-                 onClick={() => subject === "logika" ? onLogic(stop.label, index) : onTopic(stop.label, index)}
-                 className={`group absolute z-10 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-4 text-2xl shadow-[0_6px_18px_rgba(15,23,42,0.55)] transition hover:scale-110 sm:size-16 sm:text-3xl ${completed ? "map-stop-completed border-white bg-emerald-500" : current ? "map-stop-current border-white bg-amber-300" : "border-white/70 bg-slate-700/90 text-slate-200"} disabled:cursor-not-allowed`}
-                 style={position}
-                 aria-label={available ? `Otevřít: ${stop.label}` : `${stop.label} – zamčeno`}
-               >
-                 <span aria-hidden>{stop.icon}</span>
-                 <span className="absolute -left-1 -top-1 grid size-5 place-items-center rounded-full bg-slate-900 text-[0.65rem] font-black text-white sm:size-6 sm:text-xs">{index + 1}</span>
-                 <span className={`absolute -right-1 -top-1 grid size-5 place-items-center rounded-full text-[0.65rem] font-black shadow sm:size-6 sm:text-xs ${completed ? "bg-white text-emerald-700" : current ? "bg-rose-500 text-white" : "bg-slate-900 text-white"}`} aria-hidden>{completed ? "✓" : current ? "▶" : "🔒"}</span>
-                 <span className="absolute left-1/2 top-full mt-1 max-w-28 -translate-x-1/2 whitespace-nowrap rounded-lg bg-slate-950/85 px-2 py-1 text-[0.6rem] font-black text-white shadow-lg sm:text-xs">{stop.label}</span>
-               </button>
-             );
-           })}
-          <div className="map-player absolute" style={playerPosition} aria-label={`Tady je ${state.profile.name}`}>
-            <span className="map-player-avatar">{state.profile.avatar}</span>
-            <span className="map-player-label">Tady jsi!</span>
+      <section className="relative overflow-hidden rounded-[1.5rem] bg-slate-900 shadow-2xl sm:rounded-[2rem]" aria-label={`Mapa ${card.title}`}>
+        <div className="pointer-events-none absolute left-3 top-3 z-30 rounded-full bg-white/90 px-3 py-2 text-xs font-black text-slate-800 shadow-lg backdrop-blur sm:left-5 sm:top-5 sm:text-sm">⭐ {progress}/{maxStops} hotovo</div>
+        <div ref={mapViewportRef} className="adventure-map-scroll overflow-x-auto overscroll-x-contain" tabIndex={0}>
+          <div className="relative aspect-[16/9] w-full min-w-[42rem] overflow-hidden sm:min-h-[19rem] sm:min-w-full">
+            <Image src={card.image} alt={`Ilustrovaná mapa ${card.title}`} fill priority sizes="(max-width: 640px) 672px, (max-width: 1280px) 100vw, 1280px" className="object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/25 via-transparent to-white/5" />
+            {stops.map((stop, index) => {
+              const completed = index < progress && index < maxStops;
+              const current = index === progress && index < maxStops;
+              const available = index <= progress;
+              const position = mapStopPositions[subject][index];
+              const nearBottom = Number.parseFloat(position.top) > 78;
+              return (
+                <button
+                   key={stop.label}
+                   disabled={!available}
+                   onClick={() => subject === "logika" ? onLogic(stop.label, index) : onTopic(stop.label, index)}
+                   className={`group absolute z-10 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-4 text-2xl shadow-[0_6px_18px_rgba(15,23,42,0.55)] transition hover:scale-110 sm:size-16 sm:text-3xl ${completed ? "map-stop-completed border-white bg-emerald-500" : current ? "map-stop-current border-white bg-amber-300" : "border-white/70 bg-slate-700/90 text-slate-200"} disabled:cursor-not-allowed`}
+                   style={position}
+                   aria-label={available ? `Otevřít: ${stop.label}` : `${stop.label} – zamčeno`}
+                 >
+                   <span aria-hidden>{stop.icon}</span>
+                   <span className="absolute -left-1 -top-1 grid size-5 place-items-center rounded-full bg-slate-900 text-[0.65rem] font-black text-white sm:size-6 sm:text-xs">{index + 1}</span>
+                   <span className={`absolute -right-1 -top-1 grid size-5 place-items-center rounded-full text-[0.65rem] font-black shadow sm:size-6 sm:text-xs ${completed ? "bg-white text-emerald-700" : current ? "bg-rose-500 text-white" : "bg-slate-900 text-white"}`} aria-hidden>{completed ? "✓" : current ? "▶" : "🔒"}</span>
+                   <span className={`absolute left-1/2 max-w-28 -translate-x-1/2 whitespace-nowrap rounded-lg bg-slate-950/85 px-2 py-1 text-[0.68rem] font-black text-white shadow-lg sm:text-xs ${nearBottom ? "bottom-full mb-1" : "top-full mt-1"}`}>{stop.label}</span>
+                 </button>
+               );
+             })}
+            <div className={`map-player absolute ${Number.parseFloat(playerPosition.top) < 20 ? "map-player-below" : ""}`} style={playerPosition} aria-label={`Tady je ${state.profile.name}`}>
+              <span className="map-player-avatar">{state.profile.avatar}</span>
+              <span className="map-player-label">Tady jsi!</span>
+            </div>
+            {showUnlock && <div className="pointer-events-none absolute inset-x-3 top-16 z-40 flex justify-center" role="status"><div className="unlock-toast"><span className="text-2xl" aria-hidden>🎉</span><span><strong className="block">{progress === maxStops ? "Celá mapa je dokončena!" : "Nová zastávka odemčena!"}</strong><span className="text-xs font-bold text-amber-900">{progress === maxStops ? "Zvládl/a jsi celé dobrodružství." : "Postavička se posunula dál."}</span></span><span className="text-2xl" aria-hidden>✨</span></div></div>}
           </div>
-          {showUnlock && <div className="pointer-events-none absolute inset-x-3 top-16 z-40 flex justify-center" role="status"><div className="unlock-toast"><span className="text-2xl" aria-hidden>🎉</span><span><strong className="block">{progress === maxStops ? "Celá mapa je dokončena!" : "Nová zastávka odemčena!"}</strong><span className="text-xs font-bold text-amber-900">{progress === maxStops ? "Zvládl/a jsi celé dobrodružství." : "Postavička se posunula dál."}</span></span><span className="text-2xl" aria-hidden>✨</span></div></div>}
         </div>
+        <p className="bg-slate-900 px-4 py-2 text-center text-xs font-black text-white/85 sm:hidden">↔ Posuň mapu prstem a objev další zastávky</p>
       </section>
       <section className="soft-card mt-6 grid overflow-hidden md:grid-cols-[20rem_1fr]">
-        <div className="relative min-h-56 overflow-hidden"><Image src={card.guide} alt={`Průvodci světem ${card.title}`} fill sizes="(max-width: 768px) 100vw, 320px" className="object-cover transition duration-700 hover:scale-105" /></div>
-        <div className="flex flex-col justify-center p-6 sm:p-8"><p className="eyebrow">Tvoji průvodci</p><h2 className="text-2xl font-black">Čeká na tebe další objev</h2><p className="mt-2 text-slate-600">{card.guideText}</p><div className="mt-5 flex gap-2" aria-label={`${progress} z ${maxStops} zastávek hotovo`}>{Array.from({ length: maxStops }, (_, index) => <span key={index} className={`h-3 flex-1 rounded-full transition-all ${index < progress ? "bg-emerald-500" : index === progress ? "map-progress-current bg-amber-400" : "bg-slate-200"}`} />)}</div><p className="mt-3 text-sm font-bold text-slate-500">{progress === maxStops ? "Celá výprava je dokončena! 🏆" : `Teď tě čeká zastávka ${progress + 1}.`}</p></div>
+        <div className="relative min-h-48 overflow-hidden sm:min-h-56"><Image src={card.guide} alt={`Průvodci světem ${card.title}`} fill sizes="(max-width: 768px) 100vw, 320px" className="object-cover transition duration-700 hover:scale-105" /></div>
+        <div className="flex flex-col justify-center p-5 sm:p-8"><p className="eyebrow">Tvoji průvodci</p><h2 className="text-xl font-black sm:text-2xl">Čeká na tebe další objev</h2><p className="mt-2 text-sm text-slate-600 sm:text-base">{card.guideText}</p><div className="mt-4 flex gap-2 sm:mt-5" aria-label={`${progress} z ${maxStops} zastávek hotovo`}>{Array.from({ length: maxStops }, (_, index) => <span key={index} className={`h-3 flex-1 rounded-full transition-all ${index < progress ? "bg-emerald-500" : index === progress ? "map-progress-current bg-amber-400" : "bg-slate-200"}`} />)}</div><p className="mt-3 text-sm font-bold text-slate-500">{progress === maxStops ? "Celá výprava je dokončena! 🏆" : `Teď tě čeká zastávka ${progress + 1}.`}</p></div>
       </section>
       <section className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7" aria-label="Zastávky dobrodružství">
         {stops.map((stop, index) => {

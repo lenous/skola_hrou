@@ -101,7 +101,7 @@ export default function CityAdventure({
 
   useEffect(() => {
     if (!started || result || !challenge) return;
-    const frame = window.requestAnimationFrame(() => headingRef.current?.focus());
+    const frame = window.requestAnimationFrame(() => headingRef.current?.focus({ preventScroll: true }));
     return () => window.cancelAnimationFrame(frame);
   }, [challenge, index, result, started]);
 
@@ -112,10 +112,10 @@ export default function CityAdventure({
 
   if (!started) {
     return (
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
-        <button className="secondary-button px-4 py-2" onClick={onBack}>← Zpět na mapu</button>
-        <section className="city-intro soft-card mt-6 grid overflow-hidden md:grid-cols-[1.15fr_0.85fr]">
-          <div className="relative min-h-80 md:min-h-[31rem]">
+      <main className="mx-auto max-w-5xl px-3 py-5 sm:px-6 sm:py-12">
+        <button className="secondary-button px-3 py-2 text-sm sm:px-4 sm:text-base" onClick={onBack}>← Zpět na mapu</button>
+        <section className="city-intro soft-card mt-4 grid overflow-hidden sm:mt-6 md:grid-cols-[1.15fr_0.85fr]">
+          <div className="relative min-h-56 sm:min-h-80 md:min-h-[31rem]">
             <Image
               src="/guides/city-guide.png"
               alt="Panda a sova provázejí dítě Městem poznání"
@@ -125,21 +125,21 @@ export default function CityAdventure({
               className="city-intro-image object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent" />
-            <div className="city-guide-bubble absolute bottom-5 left-5 right-5 rounded-3xl bg-white/90 p-4 shadow-xl backdrop-blur sm:left-auto sm:max-w-sm">
+            <div className="city-guide-bubble absolute bottom-3 left-3 right-3 rounded-2xl bg-white/90 p-3 shadow-xl backdrop-blur sm:bottom-5 sm:left-auto sm:right-5 sm:max-w-sm sm:rounded-3xl sm:p-4">
               <p className="font-black text-violet-800">🦉 Sova Rozárka říká:</p>
               <p className="mt-1 text-sm font-bold text-slate-700">„Nasedni! Každá správná odpověď rozsvítí kousek města.“</p>
             </div>
           </div>
-          <div className="flex flex-col justify-center p-6 sm:p-10">
+          <div className="flex flex-col justify-center p-5 sm:p-10">
             <p className="eyebrow">Dobrodružství pro 3. třídu</p>
-            <h1 className="text-3xl font-black leading-tight sm:text-4xl">Tramvaj do {scene.name}</h1>
-            <p className="mt-4 text-lg font-bold text-slate-600">{scene.guide}</p>
-            <div className="mt-6 grid grid-cols-3 gap-3 text-center">
+            <h1 className="text-2xl font-black leading-tight sm:text-4xl">Tramvaj do {scene.name}</h1>
+            <p className="mt-3 font-bold text-slate-600 sm:mt-4 sm:text-lg">{scene.guide}</p>
+            <div className="mt-4 grid grid-cols-3 gap-2 text-center sm:mt-6 sm:gap-3">
               <IntroStat icon="🚋" value="5" label="zastávek" />
               <IntroStat icon="🎯" value="5" label="výzev" />
               <IntroStat icon="⭐" value="+" label="odměny" />
             </div>
-            <button className="primary-button city-start mt-8 w-full text-lg" onClick={start}>
+            <button className="primary-button city-start mt-5 w-full sm:mt-8 sm:text-lg" onClick={start}>
               Nastoupit do tramvaje 🚋
             </button>
           </div>
@@ -249,19 +249,19 @@ export default function CityAdventure({
   };
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
-      <div className="mb-5 flex items-center justify-between gap-3">
-        <button className="secondary-button px-4 py-2" onClick={onBack}>← Mapa</button>
-        <div className="rounded-full bg-white px-4 py-2 text-sm font-black text-violet-700 shadow-sm">{scene.name} · {index + 1}/5</div>
+    <main className="mx-auto max-w-4xl px-3 py-4 sm:px-6 sm:py-10">
+      <div className="mb-3 flex items-center justify-between gap-2 sm:mb-5 sm:gap-3">
+        <button className="secondary-button px-3 py-2 text-sm sm:px-4 sm:text-base" onClick={onBack}>← Mapa</button>
+        <div className="max-w-[65%] rounded-full bg-white px-3 py-2 text-center text-xs font-black text-violet-700 shadow-sm sm:px-4 sm:text-sm">{scene.name} · {index + 1}/5</div>
       </div>
 
-      <section className="city-route soft-card relative mb-5 overflow-hidden px-4 pb-4 pt-12" aria-label={`Trasa tramvaje, zastávka ${index + 1} z 5`}>
-        <div className="absolute left-[6%] right-[6%] top-16 h-2 rounded-full bg-slate-200" />
-        <div className="absolute left-[6%] top-16 h-2 rounded-full bg-gradient-to-r from-violet-500 to-emerald-400 transition-all duration-700" style={{ width: `${index * 22}%` }} />
-        <div className="city-tram absolute top-5 -translate-x-1/2 text-4xl transition-all duration-700" style={{ left: `${tramLeft}%` }} aria-hidden>🚋</div>
+      <section className="city-route soft-card relative mb-3 overflow-hidden px-3 pb-3 pt-11 sm:mb-5 sm:px-4 sm:pb-4 sm:pt-12" aria-label={`Trasa tramvaje, zastávka ${index + 1} z 5`}>
+        <div className="absolute left-[6%] right-[6%] top-[3.75rem] h-2 rounded-full bg-slate-200 sm:top-16" />
+        <div className="absolute left-[6%] top-[3.75rem] h-2 rounded-full bg-gradient-to-r from-violet-500 to-emerald-400 transition-all duration-700 sm:top-16" style={{ width: `${index * 22}%` }} />
+        <div className="city-tram absolute top-4 -translate-x-1/2 text-3xl transition-all duration-700 sm:top-5 sm:text-4xl" style={{ left: `${tramLeft}%` }} aria-hidden>🚋</div>
         <div className="relative flex justify-between">
           {challenges.map((item, stop) => (
-            <div key={item.id} className="flex w-12 flex-col items-center gap-2 text-center">
+            <div key={item.id} className="flex w-10 flex-col items-center gap-2 text-center sm:w-12">
               <span className={`grid size-8 place-items-center rounded-full border-4 border-white text-xs font-black shadow ${stop < index ? "bg-emerald-500 text-white" : stop === index ? "city-station-current bg-amber-400 text-amber-950" : "bg-slate-200 text-slate-500"}`}>{stop < index ? "✓" : stop + 1}</span>
             </div>
           ))}
@@ -269,24 +269,24 @@ export default function CityAdventure({
       </section>
 
       <section className="soft-card overflow-hidden">
-        <div className={`city-scene relative min-h-48 overflow-hidden bg-gradient-to-br ${scene.background}`} role="img" aria-label={`Animovaná scéna: ${scene.name}`}>
-          <div className="absolute inset-x-0 bottom-0 h-14 bg-emerald-600/20" />
+        <div className={`city-scene relative min-h-36 overflow-hidden bg-gradient-to-br ${scene.background} sm:min-h-48`} role="img" aria-label={`Animovaná scéna: ${scene.name}`}>
+          <div className="absolute inset-x-0 bottom-0 h-10 bg-emerald-600/20 sm:h-14" />
           <div className="absolute bottom-3 left-0 right-0 h-4 bg-slate-500/35" />
           {visualIcons.map((icon, iconIndex) => (
-            <span key={`${icon}-${iconIndex}`} className={`city-scene-icon city-scene-icon-${iconIndex + 1} absolute ${scenePositions[iconIndex]} text-4xl drop-shadow-md sm:text-5xl`} aria-hidden>{icon}</span>
+            <span key={`${icon}-${iconIndex}`} className={`city-scene-icon city-scene-icon-${iconIndex + 1} absolute ${scenePositions[iconIndex]} text-3xl drop-shadow-md sm:text-5xl`} aria-hidden>{icon}</span>
           ))}
-          <div className="city-helper absolute bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border-2 border-white bg-white/90 px-4 py-2 font-black shadow-lg">
-            <span className="text-2xl" aria-hidden>{state.profile.avatar}</span>
-            <span className="whitespace-nowrap text-sm">{answered ? correct ? "Město září!" : "Objevili jsme řešení!" : `Výzva ${index + 1} začíná!`}</span>
+          <div className="city-helper absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border-2 border-white bg-white/90 px-3 py-2 font-black shadow-lg sm:bottom-5 sm:px-4">
+            <span className="text-xl sm:text-2xl" aria-hidden>{state.profile.avatar}</span>
+            <span className="whitespace-nowrap text-xs sm:text-sm">{answered ? correct ? "Město září!" : "Objevili jsme řešení!" : `Výzva ${index + 1} začíná!`}</span>
           </div>
         </div>
 
-        <div className="p-6 sm:p-9">
+        <div className="p-5 sm:p-9">
           <p className="eyebrow">{challenge.title}</p>
           <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-black leading-snug outline-none sm:text-3xl">{challenge.prompt}</h1>
 
           {challenge.kind === "choice" ? (
-            <div className="mt-7 grid gap-3 sm:grid-cols-2" role="group" aria-label="Možnosti odpovědi">
+            <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-7" role="group" aria-label="Možnosti odpovědi">
               {displayedOptions.map((option) => {
                 const selected = choice === option.label;
                 const isAnswer = answered && option.label === challenge.answer;
@@ -299,7 +299,7 @@ export default function CityAdventure({
                     onClick={() => setChoice(option.label)}
                     aria-pressed={selected}
                   >
-                    <span className="text-3xl" aria-hidden>{option.icon}</span>
+                    <span className="text-2xl sm:text-3xl" aria-hidden>{option.icon}</span>
                     <span>{option.label}</span>
                     {isAnswer && <span className="ml-auto" aria-label="Správně">✓</span>}
                     {wrongChoice && <span className="ml-auto" aria-label="Nesprávně">×</span>}
@@ -308,7 +308,7 @@ export default function CityAdventure({
               })}
             </div>
           ) : (
-            <div className="mt-7">
+            <div className="mt-5 sm:mt-7">
               <p className="font-black text-violet-800">Klikni na všechny kroky ve správném pořadí:</p>
               <div className="mt-3 flex min-h-20 flex-wrap items-center gap-2 rounded-2xl border-2 border-dashed border-violet-200 bg-violet-50 p-3" aria-live="polite">
                 {sequence.length === 0 && <span className="text-sm font-bold text-slate-400">Tady se objeví tvoje pořadí…</span>}
@@ -317,10 +317,10 @@ export default function CityAdventure({
                   return <span key={step} className="city-sequence-step flex items-center gap-2 rounded-xl bg-white px-3 py-2 font-black shadow-sm"><span className="grid size-6 place-items-center rounded-full bg-violet-600 text-xs text-white">{stepIndex + 1}</span><span aria-hidden>{option?.icon}</span>{step}</span>;
                 })}
               </div>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div className="mt-4 grid grid-cols-2 gap-3">
                 {displayedOptions.map((option) => {
                   const used = sequence.includes(option.label);
-                  return <button key={option.label} disabled={answered || used} onClick={() => setSequence((current) => [...current, option.label])} className="city-answer answer-button disabled:opacity-45"><span className="text-3xl" aria-hidden>{option.icon}</span><span>{option.label}</span>{used && <span className="ml-auto text-emerald-600">✓</span>}</button>;
+                  return <button key={option.label} disabled={answered || used} onClick={() => setSequence((current) => [...current, option.label])} className="city-answer answer-button disabled:opacity-45"><span className="text-2xl sm:text-3xl" aria-hidden>{option.icon}</span><span>{option.label}</span>{used && <span className="ml-auto text-emerald-600">✓</span>}</button>;
                 })}
               </div>
               <button className="secondary-button mt-4 px-4 py-2" disabled={answered || sequence.length === 0} onClick={() => setSequence((current) => current.slice(0, -1))}>↩ Vrátit poslední krok</button>
@@ -349,7 +349,7 @@ export default function CityAdventure({
 }
 
 function IntroStat({ icon, value, label }: { icon: string; value: string; label: string }) {
-  return <div className="rounded-2xl bg-slate-50 p-3"><span className="text-2xl" aria-hidden>{icon}</span><strong className="mt-1 block text-xl font-black">{value}</strong><span className="text-xs font-bold text-slate-500">{label}</span></div>;
+  return <div className="rounded-2xl bg-slate-50 p-2.5 sm:p-3"><span className="text-xl sm:text-2xl" aria-hidden>{icon}</span><strong className="mt-1 block text-lg font-black sm:text-xl">{value}</strong><span className="text-[0.65rem] font-bold text-slate-500 sm:text-xs">{label}</span></div>;
 }
 
 function ResultStat({ value, label }: { value: string; label: string }) {

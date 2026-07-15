@@ -15,6 +15,7 @@ html {
 
 body {
   margin: 0;
+  overflow-x: hidden;
   background:
     radial-gradient(circle at 8% 4%, rgb(254 240 138 / 0.26), transparent 22rem),
     radial-gradient(circle at 92% 14%, rgb(167 243 208 / 0.32), transparent 24rem),
@@ -52,8 +53,8 @@ select:focus-visible {
   border: 1px solid #e2e8f0;
   border-radius: 999px;
   background: white;
-  padding: 0.5rem 0.7rem;
-  font-size: 0.85rem;
+  padding: 0.4rem 0.55rem;
+  font-size: 0.75rem;
   box-shadow: 0 2px 8px rgb(15 23 42 / 0.05);
 }
 
@@ -160,12 +161,12 @@ select:focus-visible {
 }
 
 .subject-card {
-  min-height: 15.5rem;
+  min-height: 12rem;
   overflow: hidden;
-  border-radius: 1.75rem;
+  border-radius: 1.35rem;
   background-position: center;
   background-size: auto 110%;
-  padding: 1.25rem;
+  padding: 0.9rem;
   box-shadow: 0 12px 35px rgb(15 23 42 / 0.08);
   transition: transform 180ms ease, box-shadow 180ms ease, background-size 600ms ease;
 }
@@ -178,12 +179,12 @@ select:focus-visible {
 
 .subject-icon {
   display: grid;
-  width: 4.5rem;
-  height: 4.5rem;
+  width: 3.4rem;
+  height: 3.4rem;
   place-items: center;
-  border-radius: 1.4rem;
+  border-radius: 1rem;
   background: rgb(255 255 255 / 0.68);
-  font-size: 2.4rem;
+  font-size: 1.8rem;
   box-shadow: 0 8px 20px rgb(15 23 42 / 0.08);
 }
 
@@ -191,12 +192,14 @@ select:focus-visible {
   display: flex;
   min-height: 3.8rem;
   align-items: center;
-  gap: 0.8rem;
+  gap: 0.4rem;
   border: 2px solid #e2e8f0;
   border-radius: 1rem;
   background: white;
-  padding: 0.75rem 1rem;
+  padding: 0.7rem 0.6rem;
   text-align: left;
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
   font-weight: 800;
   transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
 }
@@ -246,6 +249,23 @@ select:focus-visible {
   transition:
     left 1.45s cubic-bezier(0.22, 1, 0.36, 1),
     top 1.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.map-player-below {
+  transform: translate(-50%, 0.35rem);
+}
+
+.adventure-map-scroll {
+  scrollbar-width: none;
+  touch-action: pan-x pan-y;
+}
+
+.adventure-map-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.mobile-nav {
+  padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
 }
 
 .map-player-avatar {
@@ -551,6 +571,18 @@ select:focus-visible {
 }
 
 @media (max-width: 640px) {
+  body {
+    background-attachment: scroll;
+  }
+
+  .app-header {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .soft-card {
+    border-radius: 1.4rem;
+  }
+
   .map-player-avatar {
     width: 2.65rem;
     height: 2.65rem;
@@ -559,6 +591,32 @@ select:focus-visible {
 
   .map-player-label {
     font-size: 0.55rem;
+  }
+}
+
+@media (min-width: 641px) {
+  .stat-pill {
+    padding: 0.5rem 0.7rem;
+    font-size: 0.85rem;
+  }
+
+  .subject-card {
+    min-height: 15.5rem;
+    border-radius: 1.75rem;
+    padding: 1.25rem;
+  }
+
+  .subject-icon {
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 1.4rem;
+    font-size: 2.4rem;
+  }
+
+  .answer-button {
+    gap: 0.8rem;
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
   }
 }
 
