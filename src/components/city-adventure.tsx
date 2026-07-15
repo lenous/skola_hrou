@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { AdventureTravel, AnswerReaction } from "@/components/adventure-effects";
 import { selectCityChallenges } from "@/data/city-challenges";
 import { mixAdventureOptions } from "@/lib/adventure";
 import { calculateRewards } from "@/lib/game";
@@ -70,6 +71,14 @@ const scenePositions = [
   "right-[4%] top-[24%]",
 ];
 
+const citySceneImages = [
+  "/scenes/city/city-1.webp",
+  "/scenes/city/city-2.webp",
+  "/scenes/city/city-3.webp",
+  "/scenes/city/city-4.webp",
+  "/scenes/city/city-5.webp",
+];
+
 export default function CityAdventure({
   state,
   topic,
@@ -92,6 +101,7 @@ export default function CityAdventure({
   const [sequence, setSequence] = useState<string[]>([]);
   const [answered, setAnswered] = useState(false);
   const [correct, setCorrect] = useState(false);
+  const [traveling, setTraveling] = useState(false);
   const [answers, setAnswers] = useState<SessionOutcome["answers"]>([]);
   const [result, setResult] = useState<SessionOutcome | null>(null);
   const startedAt = useRef(0);
@@ -104,6 +114,19 @@ export default function CityAdventure({
     const frame = window.requestAnimationFrame(() => headingRef.current?.focus({ preventScroll: true }));
     return () => window.cancelAnimationFrame(frame);
   }, [challenge, index, result, started]);
+
+  useEffect(() => {
+    if (!traveling) return;
+    const timeout = window.setTimeout(() => {
+      setIndex((current) => current + 1);
+      setChoice("");
+      setSequence([]);
+      setAnswered(false);
+      setCorrect(false);
+      setTraveling(false);
+    }, 1050);
+    return () => window.clearTimeout(timeout);
+  }, [traveling]);
 
   const start = () => {
     startedAt.current = Date.now();
@@ -203,6 +226,7 @@ export default function CityAdventure({
   }
 
   const tramLeft = 6 + index * 22;
+  const sceneImage = citySceneImages[(index + stopIndex) % citySceneImages.length];
   const displayedOptions = mixAdventureOptions(challenge.options, challenge.id);
   const visualIcons = [...challenge.options.map((option) => option.icon), scene.icons[(index + 4) % scene.icons.length], scene.icons[(index + 5) % scene.icons.length]];
   const selectionComplete = challenge.kind === "sequence"
@@ -226,11 +250,7 @@ export default function CityAdventure({
   const next = () => {
     if (!answered) return;
     if (index < challenges.length - 1) {
-      setIndex((current) => current + 1);
-      setChoice("");
-      setSequence([]);
-      setAnswered(false);
-      setCorrect(false);
+      setTraveling(true);
       return;
     }
 
@@ -249,7 +269,17 @@ export default function CityAdventure({
   };
 
   return (
-    <main className="mx-auto max-w-4xl px-3 py-4 sm:px-6 sm:py-10">
+    <>
+      {traveling && (
+        <AdventureTravel
+          image={sceneImage}
+          avatar={state.profile.avatar}
+          vehicle="🚋"
+          message="Tramvaj jede k dalšímu objevu"
+          nextStep={index + 2}
+        />
+      )}
+      <main className="mx-auto max-w-4xl px-3 py-4 sm:px-6 sm:py-10">
       <div className="mb-3 flex items-center justify-between gap-2 sm:mb-5 sm:gap-3">
         <button className="secondary-button px-3 py-2 text-sm sm:px-4 sm:text-base" onClick={onBack}>← Mapa</button>
         <div className="max-w-[65%] rounded-full bg-white px-3 py-2 text-center text-xs font-black text-violet-700 shadow-sm sm:px-4 sm:text-sm">{scene.name} · {index + 1}/5</div>
@@ -270,15 +300,16 @@ export default function CityAdventure({
 
       <section className="soft-card overflow-hidden">
         <div className={`city-scene relative min-h-36 overflow-hidden bg-gradient-to-br ${scene.background} sm:min-h-48`} role="img" aria-label={`Animovaná scéna: ${scene.name}`}>
-          <div className="absolute inset-x-0 bottom-0 h-10 bg-emerald-600/20 sm:h-14" />
-          <div className="absolute bottom-3 left-0 right-0 h-4 bg-slate-500/35" />
+          <Image src={sceneImage} alt="" fill sizes="(max-width: 768px) 100vw, 896px" className="adventure-scene-image object-cover" aria-hidden />
+          <div className="absolute inset-0 z-[1] bg-gradient-to-t from-slate-950/65 via-slate-900/10 to-white/5" />
           {visualIcons.map((icon, iconIndex) => (
             <span key={`${icon}-${iconIndex}`} className={`city-scene-icon city-scene-icon-${iconIndex + 1} absolute ${scenePositions[iconIndex]} text-3xl drop-shadow-md sm:text-5xl`} aria-hidden>{icon}</span>
           ))}
-          <div className="city-helper absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border-2 border-white bg-white/90 px-3 py-2 font-black shadow-lg sm:bottom-5 sm:px-4">
+          {!answered && <div className="city-helper absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border-2 border-white bg-white/90 px-3 py-2 font-black shadow-lg sm:bottom-5 sm:px-4">
             <span className="text-xl sm:text-2xl" aria-hidden>{state.profile.avatar}</span>
-            <span className="whitespace-nowrap text-xs sm:text-sm">{answered ? correct ? "Město září!" : "Objevili jsme řešení!" : `Výzva ${index + 1} začíná!`}</span>
-          </div>
+            <span className="whitespace-nowrap text-xs sm:text-sm">Výzva {index + 1} začíná!</span>
+          </div>}
+          {answered && <AnswerReaction avatar={state.profile.avatar} correct={correct} />}
         </div>
 
         <div className="p-5 sm:p-9">
@@ -344,7 +375,8 @@ export default function CityAdventure({
           </button>
         </div>
       </section>
-    </main>
+      </main>
+    </>
   );
 }
 

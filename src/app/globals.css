@@ -483,6 +483,132 @@ select:focus-visible {
   animation: memory-countdown 3.8s linear both;
 }
 
+.adventure-scene-image {
+  z-index: 0;
+  transform: scale(1.035);
+  animation: adventure-scene-drift 9s ease-in-out infinite alternate;
+}
+
+.answer-reaction {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 50%;
+  z-index: 6;
+  display: flex;
+  width: max-content;
+  max-width: calc(100% - 1.5rem);
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 0.8rem;
+  border: 3px solid white;
+  border-radius: 1.25rem;
+  box-shadow: 0 14px 32px rgb(15 23 42 / 0.3);
+  transform: translateX(-50%);
+  animation: answer-reaction-pop 650ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.answer-reaction-correct {
+  color: rgb(6 78 59);
+  background: linear-gradient(135deg, rgb(236 253 245 / 0.96), rgb(254 249 195 / 0.96));
+}
+
+.answer-reaction-try {
+  color: rgb(120 53 15);
+  background: linear-gradient(135deg, rgb(255 251 235 / 0.97), rgb(255 237 213 / 0.97));
+}
+
+.answer-reaction-avatar {
+  display: grid;
+  width: 2.6rem;
+  height: 2.6rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 999px;
+  background: white;
+  font-size: 1.6rem;
+  box-shadow: 0 5px 12px rgb(15 23 42 / 0.14);
+  animation: answer-avatar-celebrate 850ms ease-in-out both;
+}
+
+.answer-reaction-sparkles {
+  flex: 0 0 auto;
+  font-size: 1.1rem;
+  animation: answer-sparkles 700ms ease-out both;
+}
+
+.adventure-travel {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  overflow: hidden;
+  place-items: center;
+  background: rgb(15 23 42);
+}
+
+.adventure-travel-image {
+  animation: travel-image-zoom 1.4s ease-out both;
+}
+
+.adventure-travel-track {
+  position: relative;
+  height: 7rem;
+  overflow: hidden;
+  border: 3px solid rgb(255 255 255 / 0.7);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgb(186 230 253 / 0.38), rgb(74 222 128 / 0.42));
+  box-shadow: inset 0 0 28px rgb(255 255 255 / 0.24), 0 18px 45px rgb(15 23 42 / 0.35);
+}
+
+.adventure-travel-track::after {
+  position: absolute;
+  right: 0;
+  bottom: 1.15rem;
+  left: 0;
+  height: 0.55rem;
+  content: "";
+  background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.9) 0 2rem, transparent 2rem 3rem);
+  opacity: 0.75;
+}
+
+.adventure-traveler {
+  position: absolute;
+  bottom: 0.7rem;
+  left: -15%;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.2rem;
+  font-size: 3rem;
+  filter: drop-shadow(0 8px 6px rgb(15 23 42 / 0.36));
+  animation: adventure-travel-across 1.05s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.adventure-traveler span:first-child {
+  animation: traveler-bob 350ms ease-in-out infinite alternate;
+}
+
+.adventure-travel-stars span {
+  position: absolute;
+  z-index: 2;
+  font-size: 2rem;
+  animation: travel-star-twinkle 650ms ease-in-out infinite alternate;
+}
+
+.adventure-travel-stars span:nth-child(1) { top: 9%; left: 12%; }
+.adventure-travel-stars span:nth-child(2) { top: 16%; right: 15%; animation-delay: -220ms; }
+.adventure-travel-stars span:nth-child(3) { right: 8%; bottom: 12%; animation-delay: -420ms; }
+
+.adventure-travel-progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgb(250 204 21), rgb(52 211 153), rgb(125 211 252));
+  transform-origin: left;
+  animation: travel-progress 1.05s linear both;
+}
+
 @keyframes city-enter {
   from { opacity: 0; transform: translateY(1rem) scale(0.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
@@ -570,6 +696,53 @@ select:focus-visible {
   to { transform: scaleX(0); }
 }
 
+@keyframes adventure-scene-drift {
+  from { transform: scale(1.035) translate3d(-0.5%, 0, 0); }
+  to { transform: scale(1.09) translate3d(0.8%, -0.7%, 0); }
+}
+
+@keyframes answer-reaction-pop {
+  0% { opacity: 0; transform: translateX(-50%) translateY(1rem) scale(0.76); }
+  70% { opacity: 1; transform: translateX(-50%) translateY(-0.15rem) scale(1.04); }
+  100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+@keyframes answer-avatar-celebrate {
+  0% { transform: rotate(-12deg) scale(0.72); }
+  55% { transform: translateY(-0.35rem) rotate(10deg) scale(1.12); }
+  100% { transform: rotate(0) scale(1); }
+}
+
+@keyframes answer-sparkles {
+  from { opacity: 0; transform: scale(0.35) rotate(-25deg); }
+  to { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+@keyframes travel-image-zoom {
+  from { transform: scale(1.03); }
+  to { transform: scale(1.13); }
+}
+
+@keyframes adventure-travel-across {
+  from { left: -15%; transform: rotate(-3deg); }
+  to { left: 92%; transform: rotate(3deg); }
+}
+
+@keyframes traveler-bob {
+  from { transform: translateY(0) rotate(-4deg); }
+  to { transform: translateY(-0.45rem) rotate(4deg); }
+}
+
+@keyframes travel-star-twinkle {
+  from { opacity: 0.45; transform: scale(0.75) rotate(-8deg); }
+  to { opacity: 1; transform: scale(1.18) rotate(8deg); }
+}
+
+@keyframes travel-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
 @media (max-width: 640px) {
   body {
     background-attachment: scroll;
@@ -591,6 +764,26 @@ select:focus-visible {
 
   .map-player-label {
     font-size: 0.55rem;
+  }
+
+  .adventure-travel-track {
+    height: 5.5rem;
+  }
+
+  .adventure-traveler {
+    bottom: 0.45rem;
+    font-size: 2.25rem;
+  }
+
+  .answer-reaction {
+    gap: 0.45rem;
+    padding: 0.45rem 0.6rem;
+  }
+
+  .answer-reaction-avatar {
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: 1.35rem;
   }
 }
 

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { AdventureTravel, AnswerReaction } from "@/components/adventure-effects";
 import { selectForestChallenges } from "@/data/forest-challenges";
 import { selectIslandChallenges } from "@/data/island-challenges";
 import { selectWorkshopChallenges } from "@/data/workshop-challenges";
@@ -40,6 +41,9 @@ const worldConfig: Record<WorldId, {
   startLabel: string;
   finishLabel: string;
   unlockGradient: string;
+  travelIcon: string;
+  travelMessage: string;
+  sceneImages: string[];
 }> = {
   forest: {
     subject: "cestina",
@@ -53,6 +57,15 @@ const worldConfig: Record<WorldId, {
     startLabel: "Vstoupit do kouzelného lesa",
     finishLabel: "Lesní stezka je dokončena",
     unlockGradient: "from-emerald-600 to-teal-600",
+    travelIcon: "🍃",
+    travelMessage: "Běžíme po lesní stezce",
+    sceneImages: [
+      "/scenes/forest/forest-1.webp",
+      "/scenes/forest/forest-2.webp",
+      "/scenes/forest/forest-3.webp",
+      "/scenes/forest/forest-4.webp",
+      "/scenes/forest/forest-5.webp",
+    ],
   },
   island: {
     subject: "matematika",
@@ -66,6 +79,15 @@ const worldConfig: Record<WorldId, {
     startLabel: "Vyplout za číselným pokladem",
     finishLabel: "Loď doplula k pokladu",
     unlockGradient: "from-sky-600 to-indigo-600",
+    travelIcon: "⛵",
+    travelMessage: "Plujeme k dalšímu ostrovnímu objevu",
+    sceneImages: [
+      "/scenes/island/island-1.webp",
+      "/scenes/island/island-2.webp",
+      "/scenes/island/island-3.webp",
+      "/scenes/island/island-4.webp",
+      "/scenes/island/island-5.webp",
+    ],
   },
   workshop: {
     subject: "logika",
@@ -79,6 +101,15 @@ const worldConfig: Record<WorldId, {
     startLabel: "Zapnout hlavolamový stroj",
     finishLabel: "Tajemný stroj je spuštěný",
     unlockGradient: "from-violet-600 to-fuchsia-600",
+    travelIcon: "⚙️",
+    travelMessage: "Stroj nás veze k dalšímu hlavolamu",
+    sceneImages: [
+      "/scenes/workshop/workshop-1.webp",
+      "/scenes/workshop/workshop-2.webp",
+      "/scenes/workshop/workshop-3.webp",
+      "/scenes/workshop/workshop-4.webp",
+      "/scenes/workshop/workshop-5.webp",
+    ],
   },
 };
 
@@ -140,6 +171,7 @@ export default function WorldAdventure({ world, state, topic, stopIndex, progres
   const [answered, setAnswered] = useState(false);
   const [correct, setCorrect] = useState(false);
   const [continueReady, setContinueReady] = useState(false);
+  const [traveling, setTraveling] = useState(false);
   const [answers, setAnswers] = useState<SessionOutcome["answers"]>([]);
   const [result, setResult] = useState<SessionOutcome | null>(null);
   const startedAt = useRef(0);
@@ -165,6 +197,22 @@ export default function WorldAdventure({ world, state, topic, stopIndex, progres
     const timeout = window.setTimeout(() => setContinueReady(true), 650);
     return () => window.clearTimeout(timeout);
   }, [answered]);
+
+  useEffect(() => {
+    if (!traveling) return;
+    const timeout = window.setTimeout(() => {
+      const nextIndex = index + 1;
+      setPreviewVisible(Boolean(challenges[nextIndex]?.preview));
+      setIndex(nextIndex);
+      setChoice("");
+      setSequence([]);
+      setAnswered(false);
+      setCorrect(false);
+      setContinueReady(false);
+      setTraveling(false);
+    }, 1050);
+    return () => window.clearTimeout(timeout);
+  }, [challenges, index, traveling]);
 
   useEffect(() => {
     if (!result) return;
@@ -233,13 +281,7 @@ export default function WorldAdventure({ world, state, topic, stopIndex, progres
   const next = () => {
     if (!answered) return;
     if (index < challenges.length - 1) {
-      setPreviewVisible(Boolean(challenges[index + 1]?.preview));
-      setIndex((current) => current + 1);
-      setChoice("");
-      setSequence([]);
-      setAnswered(false);
-      setCorrect(false);
-      setContinueReady(false);
+      setTraveling(true);
       return;
     }
     const correctCount = answers.filter((answer) => answer.correct).length;
@@ -250,12 +292,29 @@ export default function WorldAdventure({ world, state, topic, stopIndex, progres
   };
 
   const travelLeft = 6 + index * 22;
+  const sceneImage = config.sceneImages[(index + stopIndex) % config.sceneImages.length];
   return (
-    <main className="mx-auto max-w-4xl px-3 py-4 sm:px-6 sm:py-10">
+    <>
+      {traveling && (
+        <AdventureTravel
+          image={sceneImage}
+          avatar={state.profile.avatar}
+          vehicle={config.travelIcon}
+          message={config.travelMessage}
+          nextStep={index + 2}
+        />
+      )}
+      <main className="mx-auto max-w-4xl px-3 py-4 sm:px-6 sm:py-10">
       <div className="mb-3 flex items-center justify-between gap-2 sm:mb-5 sm:gap-3"><button className="secondary-button px-3 py-2 text-sm sm:px-4 sm:text-base" onClick={onBack}>← Mapa</button><div className="max-w-[65%] rounded-full bg-white px-3 py-2 text-center text-xs font-black text-violet-700 shadow-sm sm:px-4 sm:text-sm">{scene.name} · {index + 1}/5</div></div>
       <section className="city-route soft-card relative mb-3 overflow-hidden px-3 pb-3 pt-11 sm:mb-5 sm:px-4 sm:pb-4 sm:pt-12" aria-label={`Cesta, zastávka ${index + 1} z 5`}><div className="absolute left-[6%] right-[6%] top-[3.75rem] h-2 rounded-full bg-slate-200 sm:top-16" /><div className="absolute left-[6%] top-[3.75rem] h-2 rounded-full bg-gradient-to-r from-violet-500 to-emerald-400 transition-all duration-700 sm:top-16" style={{ width: `${index * 22}%` }} /><div className="city-tram absolute top-4 -translate-x-1/2 text-3xl transition-all duration-700 sm:top-5 sm:text-4xl" style={{ left: `${travelLeft}%` }} aria-hidden>{config.vehicle}</div><div className="relative flex justify-between">{challenges.map((item, stop) => <div key={item.id} className="flex w-10 flex-col items-center gap-2 text-center sm:w-12"><span className={`grid size-8 place-items-center rounded-full border-4 border-white text-xs font-black shadow ${stop < index ? "bg-emerald-500 text-white" : stop === index ? "city-station-current bg-amber-400 text-amber-950" : "bg-slate-200 text-slate-500"}`}>{stop < index ? "✓" : stop + 1}</span></div>)}</div></section>
       <section className="soft-card overflow-hidden">
-        <div className={`city-scene relative min-h-36 overflow-hidden bg-gradient-to-br ${scene.background} sm:min-h-48`} role="img" aria-label={`Animovaná scéna: ${scene.name}`}><div className="absolute inset-x-0 bottom-0 h-10 bg-emerald-600/20 sm:h-14" /><div className="absolute bottom-3 left-0 right-0 h-4 bg-slate-500/35" />{visualIcons.map((icon, iconIndex) => <span key={`${icon}-${iconIndex}`} className={`city-scene-icon city-scene-icon-${iconIndex + 1} absolute ${scenePositions[iconIndex]} text-3xl drop-shadow-md sm:text-5xl`} aria-hidden>{icon}</span>)}<div className="city-helper absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border-2 border-white bg-white/90 px-3 py-2 font-black shadow-lg sm:bottom-5 sm:px-4"><span className="text-xl sm:text-2xl" aria-hidden>{state.profile.avatar}</span><span className="whitespace-nowrap text-xs sm:text-sm">{answered ? correct ? "Výprava září!" : "Objevili jsme řešení!" : `Výzva ${index + 1} začíná!`}</span></div></div>
+        <div className={`city-scene relative min-h-36 overflow-hidden bg-gradient-to-br ${scene.background} sm:min-h-48`} role="img" aria-label={`Animovaná scéna: ${scene.name}`}>
+          <Image src={sceneImage} alt="" fill sizes="(max-width: 768px) 100vw, 896px" className="adventure-scene-image object-cover" aria-hidden />
+          <div className="absolute inset-0 z-[1] bg-gradient-to-t from-slate-950/65 via-slate-900/10 to-white/5" />
+          {visualIcons.map((icon, iconIndex) => <span key={`${icon}-${iconIndex}`} className={`city-scene-icon city-scene-icon-${iconIndex + 1} absolute ${scenePositions[iconIndex]} text-3xl drop-shadow-md sm:text-5xl`} aria-hidden>{icon}</span>)}
+          {!answered && <div className="city-helper absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border-2 border-white bg-white/90 px-3 py-2 font-black shadow-lg sm:bottom-5 sm:px-4"><span className="text-xl sm:text-2xl" aria-hidden>{state.profile.avatar}</span><span className="whitespace-nowrap text-xs sm:text-sm">Výzva {index + 1} začíná!</span></div>}
+          {answered && <AnswerReaction avatar={state.profile.avatar} correct={correct} />}
+        </div>
         <div className="p-5 sm:p-9">
           {previewVisible && challenge.preview ? <div className="memory-preview text-center"><p className="eyebrow">Rychlá paměťová výzva</p><h1 ref={headingRef} tabIndex={-1} className="text-2xl font-black outline-none sm:text-3xl">Zapamatuj si obrázky</h1><div className="mt-6 whitespace-pre-line rounded-3xl bg-gradient-to-br from-violet-100 via-white to-cyan-100 px-4 py-8 text-4xl leading-relaxed shadow-inner sm:text-6xl" aria-label="Obrázky k zapamatování">{challenge.preview}</div><div className="memory-preview-timer mt-5 h-2 overflow-hidden rounded-full bg-violet-100" aria-hidden><span className="block h-full rounded-full bg-gradient-to-r from-violet-600 to-cyan-500" /></div><p className="mt-3 text-sm font-bold text-slate-500">Za chvíli se obrázky schovají.</p><button className="primary-button mt-5 w-full" onClick={() => setPreviewVisible(false)}>Už si pamatuji 👀</button></div> : <><p className="eyebrow">{challenge.title}</p><h1 ref={headingRef} tabIndex={-1} className="text-2xl font-black leading-snug outline-none sm:text-3xl">{challenge.prompt}</h1>
           {challenge.kind === "choice" ? <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-7" role="group" aria-label="Možnosti odpovědi">{displayedOptions.map((option) => { const selected = choice === option.label; const isAnswer = answered && option.label === challenge.answer; const wrongChoice = answered && selected && !isAnswer; return <button key={option.label} className={`city-answer answer-button ${selected ? "chosen" : ""} ${isAnswer ? "correct" : ""} ${wrongChoice ? "wrong" : ""}`} disabled={answered} onClick={() => setChoice(option.label)} aria-pressed={selected}><span className="text-2xl sm:text-3xl" aria-hidden>{option.icon}</span><span>{option.label}</span>{isAnswer && <span className="ml-auto" aria-label="Správně">✓</span>}{wrongChoice && <span className="ml-auto" aria-label="Nesprávně">×</span>}</button>; })}</div> : <div className="mt-5 sm:mt-7"><p className="font-black text-violet-800">Klikni na všechny kroky ve správném pořadí:</p><div className="mt-3 flex min-h-20 flex-wrap items-center gap-2 rounded-2xl border-2 border-dashed border-violet-200 bg-violet-50 p-3" aria-live="polite">{sequence.length === 0 && <span className="text-sm font-bold text-slate-400">Tady se objeví tvoje pořadí…</span>}{sequence.map((step, stepIndex) => { const option = challenge.options.find((item) => item.label === step); return <span key={step} className="city-sequence-step flex items-center gap-2 rounded-xl bg-white px-3 py-2 font-black shadow-sm"><span className="grid size-6 place-items-center rounded-full bg-violet-600 text-xs text-white">{stepIndex + 1}</span><span aria-hidden>{option?.icon}</span>{step}</span>; })}</div><div className="mt-4 grid grid-cols-2 gap-3">{displayedOptions.map((option) => { const used = sequence.includes(option.label); return <button key={option.label} disabled={answered || used} onClick={() => setSequence((current) => [...current, option.label])} className="city-answer answer-button disabled:opacity-45"><span className="text-2xl sm:text-3xl" aria-hidden>{option.icon}</span><span>{option.label}</span>{used && <span className="ml-auto text-emerald-600">✓</span>}</button>; })}</div><button className="secondary-button mt-4 px-4 py-2" disabled={answered || sequence.length === 0} onClick={() => setSequence((current) => current.slice(0, -1))}>↩ Vrátit poslední krok</button></div>}
@@ -264,7 +323,8 @@ export default function WorldAdventure({ world, state, topic, stopIndex, progres
           {!previewVisible && <button className="primary-button mt-7 w-full" disabled={!selectionComplete || (answered && !continueReady)} onClick={answered ? next : verify}>{answered ? (index === challenges.length - 1 ? "Dokončit výpravu 🏁" : `Pokračovat ${config.vehicle}`) : "Zkontrolovat řešení"}</button>}
         </div>
       </section>
-    </main>
+      </main>
+    </>
   );
 }
 
