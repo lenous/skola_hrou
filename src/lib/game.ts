@@ -1,5 +1,34 @@
 import type { ChildProfile, GameState, Question, Subject } from "@/types/game";
 
+const subjects: Subject[] = ["cestina", "matematika", "prvouka", "logika"];
+
+export function normalizeMapProgress(progress: unknown): Record<Subject, number> {
+  const stored = progress && typeof progress === "object" ? progress as Record<string, unknown> : {};
+
+  return Object.fromEntries(subjects.map((subject) => {
+    const value = stored[subject];
+    const normalized = typeof value === "number" && Number.isFinite(value)
+      ? Math.max(0, Math.min(7, Math.round(value)))
+      : 0;
+    return [subject, normalized];
+  })) as Record<Subject, number>;
+}
+
+export function advanceMapProgress(
+  progress: Record<Subject, number>,
+  subject: Subject,
+  stopIndex: number,
+  maxStops = 7,
+) {
+  const normalized = normalizeMapProgress(progress);
+  const current = Math.min(normalized[subject], maxStops);
+
+  return {
+    ...normalized,
+    [subject]: stopIndex === current ? Math.min(current + 1, maxStops) : current,
+  };
+}
+
 export function getLocalDate(date = new Date()) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -60,6 +89,8 @@ export function createInitialState(profile: ChildProfile): GameState {
   const emptyStats = () => ({ attempted: 0, correct: 0 });
   return {
     profile,
+    mapProgress: normalizeMapProgress(null),
+    topicTrips: {},
     stars: 0,
     coins: 20,
     streak: 0,

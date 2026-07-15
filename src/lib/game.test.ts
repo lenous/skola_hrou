@@ -1,6 +1,17 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { questions } from "@/data/questions";
-import { calculateRewards, createInitialState, evaluateAnswer, selectQuestions, updateStreak } from "@/lib/game";
+import {
+  advanceMapProgress,
+  calculateRewards,
+  createInitialState,
+  evaluateAnswer,
+  normalizeMapProgress,
+  selectQuestions,
+  updateStreak,
+} from "@/lib/game";
+import { loadGameState } from "@/lib/storage";
+
+afterEach(() => vi.unstubAllGlobals());
 
 describe("vyhodnocení odpovědí", () => {
   it("pozná správnou odpověď i bez ohledu na velikost písmen", () => {
@@ -68,9 +79,56 @@ describe("vzorový obsah", () => {
 });
 
 describe("nový profil", () => {
-  it("začíná bez odznaků a bez posledního předmětu", () => {
+  it("začíná bez odznaků, posledního předmětu a postupu na mapách", () => {
     const state = createInitialState({ name: "Sofie", grade: 2, color: "#14b8a6", avatar: "🦊", dailyGoal: 10, pin: "1234" });
     expect(state.badges).toEqual([]);
     expect(state.lastSubject).toBeNull();
+    expect(state.mapProgress).toEqual({ cestina: 0, matematika: 0, prvouka: 0, logika: 0 });
+    expect(state.topicTrips).toEqual({});
+  });
+});
+
+describe("postup na mapě", () => {
+  const emptyProgress = { cestina: 0, matematika: 0, prvouka: 0, logika: 0 };
+
+  it("doplní chybějící nebo neplatný postup a hodnoty omezí na rozsah mapy", () => {
+    expect(normalizeMapProgress({ cestina: 2.6, matematika: -4, prvouka: 12, logika: "3" })).toEqual({
+      cestina: 3,
+      matematika: 0,
+      prvouka: 7,
+      logika: 0,
+    });
+    expect(normalizeMapProgress(undefined)).toEqual(emptyProgress);
+  });
+
+  it("odemkne další zastávku jen v dokončeném světě", () => {
+    expect(advanceMapProgress(emptyProgress, "cestina", 0)).toEqual({
+      ...emptyProgress,
+      cestina: 1,
+    });
+  });
+
+  it("neposune mapu při opakování ani pokusu přeskočit úkol", () => {
+    const progress = { ...emptyProgress, cestina: 2 };
+    expect(advanceMapProgress(progress, "cestina", 1)).toEqual(progress);
+    expect(advanceMapProgress(progress, "cestina", 4)).toEqual(progress);
+  });
+
+  it("nepřekročí počet funkčních zastávek", () => {
+    const logicProgress = { ...emptyProgress, logika: 6 };
+    expect(advanceMapProgress(logicProgress, "logika", 6).logika).toBe(7);
+    expect(advanceMapProgress({ ...logicProgress, logika: 7 }, "logika", 7).logika).toBe(7);
+  });
+
+  it("při načtení starší hry doplní chybějící postup na mapách", () => {
+    const state = createInitialState({ name: "Sofie", grade: 2, color: "#14b8a6", avatar: "🦊", dailyGoal: 10, pin: "1234" });
+    const oldState = JSON.parse(JSON.stringify(state)) as Record<string, unknown>;
+    delete oldState.mapProgress;
+    delete oldState.cityTrips;
+    delete oldState.topicTrips;
+    vi.stubGlobal("localStorage", { getItem: () => JSON.stringify(oldState) });
+
+    expect(loadGameState()?.mapProgress).toEqual(emptyProgress);
+    expect(loadGameState()?.topicTrips).toEqual({});
   });
 });
