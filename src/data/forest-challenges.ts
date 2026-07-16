@@ -1,17 +1,16 @@
-import type { AdventureChallenge } from "@/types/adventure";
+import { defineAdventureChallenges, selectAdventureChallenges } from "@/lib/adventure";
+import type { AdventureDifficulty } from "@/types/adventure";
 
-export const forestChallenges: AdventureChallenge[] = [
+export const forestChallenges = defineAdventureChallenges([
   {
     id: "forest-spelling-1",
     topic: "i/y",
     kind: "choice",
     title: "Liščí jméno",
-    prompt: "Které slovo je napsané správně?",
+    prompt: "Doplň písmeno ve slově l_ška.",
     options: [
       { label: "liška", icon: "🦊" },
       { label: "lyška", icon: "🪶" },
-      { label: "líška", icon: "🌿" },
-      { label: "lýška", icon: "🍂" },
     ],
     answer: "liška",
     explanation: "Slovo liška píšeme s krátkým i.",
@@ -21,12 +20,10 @@ export const forestChallenges: AdventureChallenge[] = [
     topic: "i/y",
     kind: "choice",
     title: "Ptačí budíček",
-    prompt: "Doplň správně slovo: Na větvi zpívá s_kora.",
+    prompt: "Doplň slovo: Na větvi zpívá s_kora.",
     options: [
       { label: "sýkora", icon: "🐦" },
       { label: "síkora", icon: "🎵" },
-      { label: "sykora", icon: "🌳" },
-      { label: "síkóra", icon: "🌞" },
     ],
     answer: "sýkora",
     explanation: "Sýkora je vyjmenované slovo po S, proto píšeme ý.",
@@ -36,12 +33,10 @@ export const forestChallenges: AdventureChallenge[] = [
     topic: "i/y",
     kind: "choice",
     title: "Běh po pěšině",
-    prompt: "Vyber správně napsané sloveso ve větě: Děti běž_ po cestě.",
+    prompt: "Doplň slovo: Děti běž_ po cestě.",
     options: [
       { label: "běží", icon: "🏃" },
       { label: "běžý", icon: "👟" },
-      { label: "běži", icon: "🛤️" },
-      { label: "běžy", icon: "🌲" },
     ],
     answer: "běží",
     explanation: "Ve tvaru děti běží píšeme na konci dlouhé í.",
@@ -51,12 +46,10 @@ export const forestChallenges: AdventureChallenge[] = [
     topic: "i/y",
     kind: "choice",
     title: "Včelí zahrada",
-    prompt: "Které slovo správně doplní větu: V zahradě bzučí ___.",
+    prompt: "Doplň větu: V zahradě bzučí ___.",
     options: [
       { label: "včely", icon: "🐝" },
       { label: "včeli", icon: "🌼" },
-      { label: "včelý", icon: "🍯" },
-      { label: "včelí", icon: "🪻" },
     ],
     answer: "včely",
     explanation: "Množné číslo podstatného jména včela je včely.",
@@ -85,8 +78,6 @@ export const forestChallenges: AdventureChallenge[] = [
     options: [
       { label: "myška", icon: "🐭" },
       { label: "miška", icon: "🕳️" },
-      { label: "mýška", icon: "🌰" },
-      { label: "míška", icon: "🍄" },
     ],
     answer: "myška",
     explanation: "Myška je příbuzné slovo k vyjmenovanému slovu myš, proto píšeme y.",
@@ -1057,10 +1048,8 @@ export const forestChallenges: AdventureChallenge[] = [
     answer: "odvážný",
     explanation: "Statečný a odvážný jsou slova podobného významu.",
   },
-];
+]);
 
-export function selectForestChallenges(topic: string, trip: number, count = 5) {
-  const pool = forestChallenges.filter((challenge) => challenge.topic === topic);
-  const start = pool.length ? (trip * count) % pool.length : 0;
-  return Array.from({ length: Math.min(count, pool.length) }, (_, offset) => pool[(start + offset) % pool.length]);
+export function selectForestChallenges(topic: string, trip: number, count = 5, maxDifficulty: AdventureDifficulty = 3) {
+  return selectAdventureChallenges(forestChallenges, topic, trip, count, maxDifficulty);
 }

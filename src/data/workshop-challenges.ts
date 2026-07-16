@@ -1,17 +1,17 @@
-import type { AdventureChallenge } from "@/types/adventure";
+import { defineAdventureChallenges, selectAdventureChallenges } from "@/lib/adventure";
+import type { AdventureDifficulty } from "@/types/adventure";
 
-export const workshopChallenges: AdventureChallenge[] = [
+export const workshopChallenges = defineAdventureChallenges([
   {
     id: "workshop-maze-1",
     topic: "bludiště",
     kind: "choice",
     title: "Cesta k lucerně",
-    prompt: "Liška stojí pod lucernou. Musí udělat dva kroky doprava a jeden nahoru. Který návod ji dovede k cíli?",
+    prompt: "Liška udělá dva kroky doprava a jeden nahoru. Vyber stejné šipky.",
     options: [
       { label: "doprava, doprava, nahoru", icon: "➡️➡️⬆️" },
       { label: "doprava, nahoru, doleva", icon: "➡️⬆️⬅️" },
       { label: "nahoru, doleva, doleva", icon: "⬆️⬅️⬅️" },
-      { label: "dolů, doprava, nahoru", icon: "⬇️➡️⬆️" },
     ],
     answer: "doprava, doprava, nahoru",
     explanation: "Dva kroky doprava a jeden nahoru přesně odpovídají prvnímu návodu.",
@@ -21,27 +21,25 @@ export const workshopChallenges: AdventureChallenge[] = [
     topic: "bludiště",
     kind: "choice",
     title: "Robot na dlaždicích",
-    prompt: "Robot stojí na modré dlaždici. Udělá kroky ↑ → → ↓. Kde skončí vzhledem ke startu?",
+    prompt: "Robot udělá jeden krok doprava. Kde bude?",
     options: [
-      { label: "o dvě políčka vpravo", icon: "🤖➡️" },
-      { label: "o dvě políčka vlevo", icon: "⬅️🤖" },
+      { label: "o jedno políčko vpravo", icon: "🤖➡️" },
+      { label: "o jedno políčko vlevo", icon: "⬅️🤖" },
       { label: "o jedno políčko nahoře", icon: "⬆️🤖" },
-      { label: "na stejném místě", icon: "🔄" },
     ],
-    answer: "o dvě políčka vpravo",
-    explanation: "Krok nahoru a dolů se navzájem zruší. Zůstanou dva kroky doprava.",
+    answer: "o jedno políčko vpravo",
+    explanation: "Šipka doprava vede o jedno políčko vpravo.",
   },
   {
     id: "workshop-maze-3",
     topic: "bludiště",
     kind: "choice",
     title: "Most přes potok",
-    prompt: "Od startu vede cesta: vpravo je slepá ulička, vlevo potok a rovně most. Kudy se vydáš?",
+    prompt: "Před tebou je most. Vpravo je slepá ulička a vlevo potok. Kudy půjdeš?",
     options: [
       { label: "rovně přes most", icon: "🌉" },
       { label: "vpravo do slepé uličky", icon: "⛔" },
       { label: "vlevo do potoka", icon: "🌊" },
-      { label: "zpátky ke startu", icon: "↩️" },
     ],
     answer: "rovně přes most",
     explanation: "Most je jediná průchodná a bezpečná cesta přes potok.",
@@ -51,15 +49,14 @@ export const workshopChallenges: AdventureChallenge[] = [
     topic: "bludiště",
     kind: "choice",
     title: "Šipkový návrat",
-    prompt: "Sova letí od hnízda podle šipek → ↓ ←. Kterým posledním krokem se vrátí přímo k hnízdu?",
+    prompt: "Sova je přímo pod hnízdem. Kterým směrem poletí domů?",
     options: [
       { label: "nahoru", icon: "⬆️" },
       { label: "dolů", icon: "⬇️" },
       { label: "doprava", icon: "➡️" },
-      { label: "doleva", icon: "⬅️" },
     ],
     answer: "nahoru",
-    explanation: "Doprava a doleva se zruší. Sova zůstala o políčko níž, proto musí nahoru.",
+    explanation: "Hnízdo je nahoře, proto sova poletí nahoru.",
   },
   {
     id: "workshop-maze-5",
@@ -80,16 +77,15 @@ export const workshopChallenges: AdventureChallenge[] = [
     id: "workshop-maze-6",
     topic: "bludiště",
     kind: "choice",
-    title: "Kompas v jeskyni",
-    prompt: "Východ z jeskyně je na východě. Kterou šipku ukazuje správná cesta?",
+    title: "Poklad napravo",
+    prompt: "Poklad je napravo od robota. Kterou šipku vybereš?",
     options: [
       { label: "doprava", icon: "➡️" },
       { label: "doleva", icon: "⬅️" },
       { label: "nahoru", icon: "⬆️" },
-      { label: "dolů", icon: "⬇️" },
     ],
     answer: "doprava",
-    explanation: "Na běžné mapě je východ vpravo.",
+    explanation: "Poklad je napravo, proto vybereme šipku doprava.",
   },
   {
     id: "workshop-maze-7",
@@ -1067,12 +1063,8 @@ export const workshopChallenges: AdventureChallenge[] = [
     answer: "snímač vody",
     explanation: "Snímač vody rozpozná kapky; ostatní díly mohou hlásit nebo zobrazovat výsledek, ale déšť samy nezjistí.",
   },
-];
+]);
 
-export function selectWorkshopChallenges(topic: string, trip: number, count = 5) {
-  const pool = workshopChallenges.filter((challenge) => challenge.topic === topic);
-  if (!pool.length || count <= 0) return [];
-  const groups = Math.ceil(pool.length / count);
-  const start = (Math.max(0, Math.trunc(trip)) % groups) * count;
-  return pool.slice(start, start + count);
+export function selectWorkshopChallenges(topic: string, trip: number, count = 5, maxDifficulty: AdventureDifficulty = 3) {
+  return selectAdventureChallenges(workshopChallenges, topic, trip, count, maxDifficulty);
 }

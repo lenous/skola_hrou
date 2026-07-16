@@ -1,12 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import CityAdventure from "@/components/city-adventure";
 import WorldAdventure from "@/components/world-adventure";
 import { badges as badgeCatalog } from "@/data/badges";
 import { questions } from "@/data/questions";
 import { rewards } from "@/data/rewards";
+import { getAdventureSettings } from "@/lib/adventure";
 import { advanceMapProgress, createInitialState, getLocalDate, subjectLabel, updateStreak } from "@/lib/game";
 import { clearGameState, loadGameState, saveGameState } from "@/lib/storage";
 import type { ChildProfile, GameState, Question, SessionOutcome, Subject } from "@/types/game";
@@ -21,10 +22,10 @@ type Screen =
   | { name: "parent" };
 
 const subjectCards = [
-  { id: "cestina" as const, title: "Kouzelný les", label: "Čeština", icon: "🌿", image: "/maps/magical-forest.png", guide: "/guides/forest-guide.png", guideText: "Liška a moudrá sova tě provedou kouzelnými slovy." },
-  { id: "matematika" as const, title: "Ostrov čísel", label: "Matematika", icon: "🏝️", image: "/maps/number-island.png", guide: "/guides/island-guide.png", guideText: "Králíček s liškou hledají poklad ukrytý mezi čísly." },
-  { id: "prvouka" as const, title: "Město poznání", label: "Prvouka", icon: "🏘️", image: "/maps/knowledge-city.png", guide: "/guides/city-guide.png", guideText: "Panda a sova ti ukážou přírodu, město i lidské tělo." },
-  { id: "logika" as const, title: "Dílna hlavolamů", label: "Logika", icon: "🧩", image: "/maps/puzzle-workshop.png", guide: "/guides/workshop-guide.png", guideText: "Sova s králíčkem roztočí ozubená kola tvé fantazie." },
+  { id: "cestina" as const, title: "Kouzelný les", label: "Čeština", icon: "🌿", image: "/maps/magical-forest.png" },
+  { id: "matematika" as const, title: "Ostrov čísel", label: "Matematika", icon: "🏝️", image: "/maps/number-island.png" },
+  { id: "prvouka" as const, title: "Město poznání", label: "Prvouka", icon: "🏘️", image: "/maps/knowledge-city.png" },
+  { id: "logika" as const, title: "Dílna hlavolamů", label: "Logika", icon: "🧩", image: "/maps/puzzle-workshop.png" },
 ];
 
 const subjectTopicStops: Record<PracticeSubject, string[]> = {
@@ -70,6 +71,19 @@ const topicIcons: Record<string, string> = {
 
 function topicIcon(topic: string) {
   return topicIcons[topic] ?? "⭐";
+}
+
+function getCurrentAdventure(state: GameState) {
+  const fallbackSubject = state.enabledSubjects[0] ?? "matematika";
+  const subject = state.lastSubject && state.enabledSubjects.includes(state.lastSubject)
+    ? state.lastSubject
+    : fallbackSubject;
+  const topics = subject === "logika"
+    ? logicStops.map((stop) => stop.label)
+    : subjectTopicStops[subject];
+  const stopIndex = Math.min(state.mapProgress[subject], topics.length - 1);
+
+  return { subject, topic: topics[stopIndex], stopIndex };
 }
 
 export default function GameApp() {
@@ -186,10 +200,21 @@ export default function GameApp() {
     setScreen({ name: "map", subject });
   };
 
+  const playCurrentAdventure = () => {
+    const adventure = getCurrentAdventure(state);
+    setScreen({
+      name: "practice",
+      subject: adventure.subject,
+      topic: adventure.topic,
+      stopIndex: adventure.stopIndex,
+      progressAtStart: state.mapProgress[adventure.subject],
+    });
+  };
+
   return (
     <div className="min-h-screen bg-[#f8faf5] text-slate-800">
-      <Header state={state} onHome={() => setScreen({ name: "home" })} onParent={() => setScreen({ name: "parent" })} />
-      {screen.name === "home" && <Dashboard state={state} onSubject={openSubject} onRewards={() => setScreen({ name: "rewards" })} />}
+      {screen.name !== "practice" && <Header state={state} onHome={() => setScreen({ name: "home" })} onParent={() => setScreen({ name: "parent" })} />}
+      {screen.name === "home" && <Dashboard state={state} onPlayNow={playCurrentAdventure} onSubject={openSubject} onRewards={() => setScreen({ name: "rewards" })} />}
       {screen.name === "map" && (
         <AdventureMap
           state={state}
@@ -341,7 +366,7 @@ function Setup({ onComplete }: { onComplete: (profile: ChildProfile) => void }) 
   );
 }
 
-function Dashboard({ state, onSubject, onRewards }: { state: GameState; onSubject: (subject: Subject) => void; onRewards: () => void }) {
+function Dashboard({ state, onPlayNow, onSubject, onRewards }: { state: GameState; onPlayNow: () => void; onSubject: (subject: Subject) => void; onRewards: () => void }) {
   const week = useMemo(() => {
     return Array.from({ length: 7 }, (_, index) => {
       const date = new Date();
@@ -352,7 +377,9 @@ function Dashboard({ state, onSubject, onRewards }: { state: GameState; onSubjec
   }, [state.activity]);
   const missionPercent = Math.round((state.dailyMission.progress / state.dailyMission.target) * 100);
   const equipped = rewards.find((reward) => reward.id === state.equippedReward);
-  const continueSubject = state.lastSubject ?? "matematika";
+  const currentAdventure = getCurrentAdventure(state);
+  const currentStats = state.bySubject[currentAdventure.subject];
+  const currentSettings = getAdventureSettings(state.profile.grade, currentStats.attempted, currentStats.correct);
   const recentBadges = (state.badges ?? []).slice(-3).reverse().map((id) => badgeCatalog.find((badge) => badge.id === id)).filter(Boolean) as typeof badgeCatalog;
 
   return (
@@ -364,7 +391,10 @@ function Dashboard({ state, onSubject, onRewards }: { state: GameState; onSubjec
           <p className="mb-1 font-bold text-emerald-100">Ahoj, {state.profile.name}! 👋</p>
           <h1 className="text-[1.75rem] font-black leading-tight tracking-tight sm:text-5xl">Co dnes společně objevíme?</h1>
           <p className="mt-2 max-w-xl text-sm text-emerald-50 sm:mt-3 sm:text-base">Stačí pár minut. Každá odpověď posune tvoji výpravu o kousek dál.</p>
-          <button className="mt-5 w-full rounded-2xl bg-white px-5 py-3 font-black text-emerald-700 shadow-lg transition hover:-translate-y-0.5 sm:mt-6 sm:w-fit sm:px-6" onClick={() => onSubject(continueSubject)}>Pokračovat: {subjectLabel(continueSubject)} <span aria-hidden>→</span></button>
+          <button className="play-now-button mt-5 w-full rounded-2xl bg-amber-300 px-5 py-4 text-left text-lg font-black text-amber-950 shadow-xl ring-4 ring-white/20 transition hover:-translate-y-0.5 sm:mt-6 sm:w-fit sm:min-w-72 sm:px-8" onClick={onPlayNow}>
+            <span className="flex items-center justify-between gap-4"><span>{state.totalQuestions > 0 ? "Hrát dál" : "Hrát dnešní výpravu"}</span><span aria-hidden>▶</span></span>
+            <span className="mt-1 block text-xs font-bold text-amber-900/80">{subjectLabel(currentAdventure.subject)} · {currentAdventure.topic} · {currentSettings.count === 5 ? "5 krátkých otázek" : `${currentSettings.count} krátké otázky`}</span>
+          </button>
         </div>
         {equipped && <div className="absolute right-4 top-4 z-10 grid size-14 place-items-center rounded-2xl bg-white/90 text-3xl shadow-lg" aria-label={`Nasazená odměna: ${equipped.name}`}>{equipped.icon}</div>}
       </section>
@@ -378,11 +408,11 @@ function Dashboard({ state, onSubject, onRewards }: { state: GameState; onSubjec
           </div>
           <div className="relative order-first min-h-40 overflow-hidden sm:order-last sm:min-h-full"><Image src="/illustrations/daily-treasure.png" alt="Sova a liška objevily truhlu s odměnou" fill sizes="(max-width: 640px) 104px, 192px" className="object-cover object-[68%_center]" /></div>
         </section>
-        <section className="soft-card flex items-center gap-5 p-5 sm:p-7"><div className="grid size-16 shrink-0 place-items-center rounded-2xl bg-orange-100 text-3xl">🔥</div><div><p className="eyebrow">Série</p><p className="text-3xl font-black">{state.streak} {state.streak === 1 ? "den" : state.streak < 5 ? "dny" : "dní"}</p><p className="text-sm text-slate-500">Pravidelnost je tvoje superschopnost.</p></div></section>
+        <section className="soft-card flex items-center gap-5 p-5 sm:p-7"><div className="grid size-16 shrink-0 place-items-center rounded-2xl bg-orange-100 text-3xl">🔥</div><div><p className="eyebrow">Série</p><p className="text-3xl font-black">{state.streak} {state.streak === 1 ? "den" : state.streak > 1 && state.streak < 5 ? "dny" : "dní"}</p><p className="text-sm text-slate-500">Pravidelnost je tvoje superschopnost.</p></div></section>
       </div>
 
       <section className="mt-8 sm:mt-10">
-        <div className="mb-5"><p className="eyebrow">Herní mapa</p><h2 className="text-2xl font-black sm:text-3xl">Vyber si dobrodružství</h2></div>
+        <div className="mb-5"><p className="eyebrow">Nebo si vyber svět</p><h2 className="text-2xl font-black sm:text-3xl">Dobrodružné mapy</h2></div>
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {subjectCards.map((card) => {
             const enabled = state.enabledSubjects.includes(card.id);
@@ -427,9 +457,9 @@ function AdventureMap({ state, subject, animateFrom, onBack, onTopic, onLogic }:
   const maxStops = 7;
   const progress = Math.min(state.mapProgress[subject], maxStops);
   const currentIndex = Math.min(progress, maxStops - 1);
+  const currentStop = stops[currentIndex];
   const [playerIndex, setPlayerIndex] = useState(() => animateFrom !== undefined && progress > animateFrom ? Math.min(animateFrom, maxStops - 1) : currentIndex);
   const [showUnlock, setShowUnlock] = useState(false);
-  const mapViewportRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (animateFrom === undefined || progress <= animateFrom) return;
@@ -448,18 +478,10 @@ function AdventureMap({ state, subject, animateFrom, onBack, onTopic, onLogic }:
     };
   }, [animateFrom, currentIndex, maxStops, progress]);
 
-  useEffect(() => {
-    const frame = window.requestAnimationFrame(() => {
-      const viewport = mapViewportRef.current;
-      if (!viewport || viewport.scrollWidth <= viewport.clientWidth) return;
-      const stopLeft = Number.parseFloat(mapStopPositions[subject][playerIndex].left) / 100;
-      const target = Math.max(0, viewport.scrollWidth * stopLeft - viewport.clientWidth / 2);
-      viewport.scrollTo({ left: target, behavior: animateFrom === undefined ? "auto" : "smooth" });
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [animateFrom, playerIndex, subject]);
-
   const playerPosition = mapStopPositions[subject][playerIndex];
+  const playCurrentStop = () => subject === "logika"
+    ? onLogic(currentStop.label, currentIndex)
+    : onTopic(currentStop.label, currentIndex);
 
   return (
     <main className="mx-auto max-w-7xl px-3 py-5 sm:px-6 sm:py-9">
@@ -469,32 +491,30 @@ function AdventureMap({ state, subject, animateFrom, onBack, onTopic, onLogic }:
       </div>
       <section className="relative overflow-hidden rounded-[1.5rem] bg-slate-900 shadow-2xl sm:rounded-[2rem]" aria-label={`Mapa ${card.title}`}>
         <div className="pointer-events-none absolute left-3 top-3 z-30 rounded-full bg-white/90 px-3 py-2 text-xs font-black text-slate-800 shadow-lg backdrop-blur sm:left-5 sm:top-5 sm:text-sm">⭐ {progress}/{maxStops} hotovo</div>
-        <div ref={mapViewportRef} className="adventure-map-scroll overflow-x-auto overscroll-x-contain" tabIndex={0}>
-          <div className="relative aspect-[16/9] w-full min-w-[42rem] overflow-hidden sm:min-h-[19rem] sm:min-w-full">
-            <Image src={card.image} alt={`Ilustrovaná mapa ${card.title}`} fill priority sizes="(max-width: 640px) 672px, (max-width: 1280px) 100vw, 1280px" className="object-cover" />
+        <div>
+          <div className="relative aspect-[16/9] w-full overflow-hidden sm:min-h-[19rem]">
+            <Image src={card.image} alt={`Ilustrovaná mapa ${card.title}`} fill priority sizes="(max-width: 1280px) 100vw, 1280px" className="object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950/25 via-transparent to-white/5" />
             {stops.map((stop, index) => {
               const completed = index < progress && index < maxStops;
               const current = index === progress && index < maxStops;
-              const available = index <= progress;
               const position = mapStopPositions[subject][index];
               const nearBottom = Number.parseFloat(position.top) > 78;
               return (
-                <button
+                <div
                    key={stop.label}
-                   disabled={!available}
-                   onClick={() => subject === "logika" ? onLogic(stop.label, index) : onTopic(stop.label, index)}
-                   className={`group absolute z-10 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-4 text-2xl shadow-[0_6px_18px_rgba(15,23,42,0.55)] transition hover:scale-110 sm:size-16 sm:text-3xl ${completed ? "map-stop-completed border-white bg-emerald-500" : current ? "map-stop-current border-white bg-amber-300" : "border-white/70 bg-slate-700/90 text-slate-200"} disabled:cursor-not-allowed`}
+                   className={`absolute z-10 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-4 text-xl shadow-[0_6px_18px_rgba(15,23,42,0.55)] sm:size-16 sm:text-3xl ${completed ? "map-stop-completed border-white bg-emerald-500" : current ? "map-stop-current border-white bg-amber-300" : "border-white/70 bg-slate-700/90 text-slate-200"}`}
                    style={position}
-                   aria-label={available ? `Otevřít: ${stop.label}` : `${stop.label} – zamčeno`}
-                 >
+                   role="img"
+                   aria-label={`${stop.label}: ${completed ? "hotovo" : current ? "hraje se teď" : "zamčeno"}`}
+                  >
                    <span aria-hidden>{stop.icon}</span>
-                   <span className="absolute -left-1 -top-1 grid size-5 place-items-center rounded-full bg-slate-900 text-[0.65rem] font-black text-white sm:size-6 sm:text-xs">{index + 1}</span>
+                   <span className="absolute -left-1 -top-1 hidden size-6 place-items-center rounded-full bg-slate-900 text-xs font-black text-white sm:grid">{index + 1}</span>
                    <span className={`absolute -right-1 -top-1 grid size-5 place-items-center rounded-full text-[0.65rem] font-black shadow sm:size-6 sm:text-xs ${completed ? "bg-white text-emerald-700" : current ? "bg-rose-500 text-white" : "bg-slate-900 text-white"}`} aria-hidden>{completed ? "✓" : current ? "▶" : "🔒"}</span>
-                   <span className={`absolute left-1/2 max-w-28 -translate-x-1/2 whitespace-nowrap rounded-lg bg-slate-950/85 px-2 py-1 text-[0.68rem] font-black text-white shadow-lg sm:text-xs ${nearBottom ? "bottom-full mb-1" : "top-full mt-1"}`}>{stop.label}</span>
-                 </button>
-               );
-             })}
+                   <span className={`absolute left-1/2 hidden max-w-28 -translate-x-1/2 whitespace-nowrap rounded-lg bg-slate-950/85 px-2 py-1 text-xs font-black text-white shadow-lg sm:block ${nearBottom ? "bottom-full mb-1" : "top-full mt-1"}`}>{stop.label}</span>
+                  </div>
+              );
+            })}
             <div className={`map-player absolute ${Number.parseFloat(playerPosition.top) < 20 ? "map-player-below" : ""}`} style={playerPosition} aria-label={`Tady je ${state.profile.name}`}>
               <span className="map-player-avatar">{state.profile.avatar}</span>
               <span className="map-player-label">Tady jsi!</span>
@@ -502,19 +522,11 @@ function AdventureMap({ state, subject, animateFrom, onBack, onTopic, onLogic }:
             {showUnlock && <div className="pointer-events-none absolute inset-x-3 top-16 z-40 flex justify-center" role="status"><div className="unlock-toast"><span className="text-2xl" aria-hidden>🎉</span><span><strong className="block">{progress === maxStops ? "Celá mapa je dokončena!" : "Nová zastávka odemčena!"}</strong><span className="text-xs font-bold text-amber-900">{progress === maxStops ? "Zvládl/a jsi celé dobrodružství." : "Postavička se posunula dál."}</span></span><span className="text-2xl" aria-hidden>✨</span></div></div>}
           </div>
         </div>
-        <p className="bg-slate-900 px-4 py-2 text-center text-xs font-black text-white/85 sm:hidden">↔ Posuň mapu prstem a objev další zastávky</p>
-      </section>
-      <section className="soft-card mt-6 grid overflow-hidden md:grid-cols-[20rem_1fr]">
-        <div className="relative min-h-48 overflow-hidden sm:min-h-56"><Image src={card.guide} alt={`Průvodci světem ${card.title}`} fill sizes="(max-width: 768px) 100vw, 320px" className="object-cover transition duration-700 hover:scale-105" /></div>
-        <div className="flex flex-col justify-center p-5 sm:p-8"><p className="eyebrow">Tvoji průvodci</p><h2 className="text-xl font-black sm:text-2xl">Čeká na tebe další objev</h2><p className="mt-2 text-sm text-slate-600 sm:text-base">{card.guideText}</p><div className="mt-4 flex gap-2 sm:mt-5" aria-label={`${progress} z ${maxStops} zastávek hotovo`}>{Array.from({ length: maxStops }, (_, index) => <span key={index} className={`h-3 flex-1 rounded-full transition-all ${index < progress ? "bg-emerald-500" : index === progress ? "map-progress-current bg-amber-400" : "bg-slate-200"}`} />)}</div><p className="mt-3 text-sm font-bold text-slate-500">{progress === maxStops ? "Celá výprava je dokončena! 🏆" : `Teď tě čeká zastávka ${progress + 1}.`}</p></div>
-      </section>
-      <section className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7" aria-label="Zastávky dobrodružství">
-        {stops.map((stop, index) => {
-          const completed = index < progress && index < maxStops;
-          const current = index === progress && index < maxStops;
-          const available = index <= progress;
-          return <button key={stop.label} disabled={!available} onClick={() => subject === "logika" ? onLogic(stop.label, index) : onTopic(stop.label, index)} className={`soft-card flex min-h-24 flex-col items-center justify-center p-3 text-center transition hover:-translate-y-1 disabled:cursor-not-allowed ${completed ? "ring-2 ring-emerald-400" : current ? "ring-2 ring-amber-400" : "opacity-55"}`}><span className="text-3xl" aria-hidden>{stop.icon}</span><strong className="mt-1 text-sm">{stop.label}</strong><span className={`mt-1 text-[0.65rem] font-black uppercase tracking-wide ${completed ? "text-emerald-700" : current ? "text-amber-700" : "text-slate-500"}`}>{completed ? "Hotovo ✓" : current ? "Hraj teď" : "Zamčeno 🔒"}</span></button>;
-        })}
+        <div className="bg-slate-900 p-3 sm:p-4">
+          <button className="primary-button mx-auto w-full sm:max-w-md" onClick={playCurrentStop}>
+            {progress === maxStops ? "Hrát znovu" : "Hrát teď"}: {currentStop.label} <span aria-hidden>{currentStop.icon} →</span>
+          </button>
+        </div>
       </section>
     </main>
   );

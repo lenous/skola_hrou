@@ -1,41 +1,20 @@
-export type CityChallengeOption = {
-  label: string;
-  icon: string;
-};
+import { defineAdventureChallenges, selectAdventureChallenges } from "@/lib/adventure";
+import type { AdventureChallenge, AdventureDifficulty, AdventureOption } from "@/types/adventure";
 
-type CityChallengeBase = {
-  id: string;
-  topic:
-    | "zvířata"
-    | "rostliny"
-    | "roční období"
-    | "tělo"
-    | "kalendář"
-    | "počasí"
-    | "bezpečnost";
-  title: string;
-  prompt: string;
-  options: CityChallengeOption[];
-  explanation: string;
-};
+export type CityChallengeOption = AdventureOption;
+export type CityChallenge = AdventureChallenge;
 
-export type CityChallenge = CityChallengeBase & (
-  | { kind: "choice"; answer: string }
-  | { kind: "sequence"; answer: string[] }
-);
-
-export const cityChallenges: CityChallenge[] = [
+export const cityChallenges = defineAdventureChallenges([
   {
     id: "city-animals-1",
     topic: "zvířata",
     kind: "choice",
     title: "Noční hlídka",
-    prompt: "Město usíná, ale jeden živočich právě vyráží na lov. Který?",
+    prompt: "Které zvíře loví hlavně v noci?",
     options: [
       { label: "sova", icon: "🦉" },
       { label: "vlaštovka", icon: "🐦" },
       { label: "motýl", icon: "🦋" },
-      { label: "ještěrka", icon: "🦎" },
     ],
     answer: "sova",
     explanation: "Sova dobře vidí a slyší i za šera a v noci, proto tehdy často loví.",
@@ -45,11 +24,10 @@ export const cityChallenges: CityChallenge[] = [
     topic: "zvířata",
     kind: "choice",
     title: "Podvodní dech",
-    prompt: "Který živočich dýchá po celý život žábrami?",
+    prompt: "Které zvíře dýchá žábrami?",
     options: [
       { label: "kapr", icon: "🐟" },
       { label: "velryba", icon: "🐋" },
-      { label: "žába", icon: "🐸" },
       { label: "kachna", icon: "🦆" },
     ],
     answer: "kapr",
@@ -60,27 +38,25 @@ export const cityChallenges: CityChallenge[] = [
     topic: "zvířata",
     kind: "choice",
     title: "Hmyzí průkaz",
-    prompt: "Kontrolor hledá živočicha, který má šest nohou. Koho pustí mezi hmyz?",
+    prompt: "Které zvíře má šest nohou?",
     options: [
-      { label: "slunéčko sedmitečné", icon: "🐞" },
+      { label: "beruška", icon: "🐞" },
       { label: "pavouk", icon: "🕷️" },
       { label: "hlemýžď", icon: "🐌" },
-      { label: "žížala", icon: "🪱" },
     ],
-    answer: "slunéčko sedmitečné",
-    explanation: "Hmyz má šest nohou. Slunéčko je hmyz, zatímco pavouk má nohou osm.",
+    answer: "beruška",
+    explanation: "Beruška je hmyz a má šest nohou.",
   },
   {
     id: "city-animals-4",
     topic: "zvířata",
     kind: "choice",
     title: "Zimní spíž",
-    prompt: "Které zvíře si na podzim schovává oříšky a semena na horší časy?",
+    prompt: "Které zvíře si schovává oříšky na zimu?",
     options: [
       { label: "veverka", icon: "🐿️" },
       { label: "čáp", icon: "🪽" },
       { label: "žába", icon: "🐸" },
-      { label: "netopýr", icon: "🦇" },
     ],
     answer: "veverka",
     explanation: "Veverka si vytváří zásoby semen a oříšků, ke kterým se může v zimě vracet.",
@@ -572,15 +548,14 @@ export const cityChallenges: CityChallenge[] = [
     topic: "zvířata",
     kind: "choice",
     title: "Savčí poznávačka",
-    prompt: "Které zvíře krmí svá mláďata mateřským mlékem?",
+    prompt: "Které zvíře je savec?",
     options: [
       { label: "ježek", icon: "🦔" },
       { label: "slepice", icon: "🐔" },
       { label: "kapr", icon: "🐟" },
-      { label: "motýl", icon: "🦋" },
     ],
     answer: "ježek",
-    explanation: "Ježek je savec. Většina savců rodí živá mláďata a samice je krmí mateřským mlékem.",
+    explanation: "Ježek je savec a svá mláďata krmí mlékem.",
   },
   {
     id: "city-animals-7",
@@ -1108,10 +1083,8 @@ export const cityChallenges: CityChallenge[] = [
     answer: "zastavit a počkat, až signalizace skončí",
     explanation: "Červené světlo zakazuje vstup na přejezd. Čekáme v bezpečné vzdálenosti, dokud není přejezd volný.",
   },
-];
+]);
 
-export function selectCityChallenges(topic: string, trip: number, count = 5) {
-  const pool = cityChallenges.filter((challenge) => challenge.topic === topic);
-  const start = pool.length ? (trip * count) % pool.length : 0;
-  return Array.from({ length: Math.min(count, pool.length) }, (_, offset) => pool[(start + offset) % pool.length]);
+export function selectCityChallenges(topic: string, trip: number, count = 5, maxDifficulty: AdventureDifficulty = 3) {
+  return selectAdventureChallenges(cityChallenges, topic, trip, count, maxDifficulty);
 }

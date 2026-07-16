@@ -1,65 +1,62 @@
-import type { AdventureChallenge } from "@/types/adventure";
+import { defineAdventureChallenges, selectAdventureChallenges } from "@/lib/adventure";
+import type { AdventureDifficulty } from "@/types/adventure";
 
-export const islandChallenges: AdventureChallenge[] = [
+export const islandChallenges = defineAdventureChallenges([
   {
     id: "island-addition-1",
     topic: "sčítání",
     kind: "choice",
     title: "Perly v laguně",
-    prompt: "V první mušli je 27 perel a ve druhé 35. Kolik perel je dohromady?",
+    prompt: "V jedné mušli je 7 perel a ve druhé 5. Kolik jich je dohromady?",
     options: [
-      { label: "52", icon: "🐚" },
-      { label: "62", icon: "💎" },
-      { label: "72", icon: "🫧" },
-      { label: "53", icon: "⭐" },
+      { label: "10", icon: "🐚" },
+      { label: "12", icon: "💎" },
+      { label: "13", icon: "⭐" },
     ],
-    answer: "62",
-    explanation: "27 + 35 = 62. Nejprve 27 + 30 = 57 a potom 57 + 5 = 62.",
+    answer: "12",
+    explanation: "7 + 5 = 12.",
   },
   {
     id: "island-addition-2",
     topic: "sčítání",
     kind: "choice",
     title: "Náklad na lodi",
-    prompt: "Loď veze 146 kokosů a přibrala dalších 230. Kolik kokosů nyní veze?",
+    prompt: "Loď veze 20 kokosů a přidáme dalších 30. Kolik jich veze?",
     options: [
-      { label: "366", icon: "🥥" },
-      { label: "376", icon: "⛵" },
-      { label: "386", icon: "🏝️" },
-      { label: "476", icon: "📦" },
+      { label: "40", icon: "🥥" },
+      { label: "50", icon: "⛵" },
+      { label: "60", icon: "📦" },
     ],
-    answer: "376",
-    explanation: "146 + 230 = 376. Přičteme dvě stovky a tři desítky.",
+    answer: "50",
+    explanation: "20 + 30 = 50.",
   },
   {
     id: "island-addition-3",
     topic: "sčítání",
     kind: "choice",
     title: "Sbírka mušlí",
-    prompt: "Ema našla 38 mušlí a Matěj 24. Kolik mušlí našli společně?",
+    prompt: "Ema našla 34 mušlí a potom ještě 5. Kolik jich má?",
     options: [
-      { label: "52 mušlí", icon: "🐚" },
-      { label: "62 mušlí", icon: "🪸" },
-      { label: "64 mušlí", icon: "🐠" },
-      { label: "72 mušlí", icon: "🌊" },
+      { label: "38 mušlí", icon: "🐚" },
+      { label: "39 mušlí", icon: "🪸" },
+      { label: "40 mušlí", icon: "🐠" },
     ],
-    answer: "62 mušlí",
-    explanation: "38 + 24 = 62, protože 38 + 20 = 58 a 58 + 4 = 62.",
+    answer: "39 mušlí",
+    explanation: "34 + 5 = 39.",
   },
   {
     id: "island-addition-4",
     topic: "sčítání",
     kind: "choice",
-    title: "Chybějící drahokamy",
-    prompt: "V truhle je 47 drahokamů. Kolik jich musíme přidat, aby jich bylo 80?",
+    title: "Drahokamy v truhle",
+    prompt: "V truhle je 42 drahokamů a přidáme 16. Kolik jich bude?",
     options: [
-      { label: "23", icon: "🔷" },
-      { label: "33", icon: "💎" },
-      { label: "37", icon: "🔶" },
-      { label: "43", icon: "🟣" },
+      { label: "48", icon: "🔷" },
+      { label: "58", icon: "💎" },
+      { label: "68", icon: "🔶" },
     ],
-    answer: "33",
-    explanation: "Do 50 chybějí 3 a z 50 do 80 dalších 30. Celkem 3 + 30 = 33.",
+    answer: "58",
+    explanation: "42 + 16 = 58.",
   },
   {
     id: "island-addition-5",
@@ -81,15 +78,14 @@ export const islandChallenges: AdventureChallenge[] = [
     topic: "sčítání",
     kind: "choice",
     title: "Maják počítá lodě",
-    prompt: "Maják zaznamenal 275 malých lodí a 124 velkých lodí. Kolik lodí zaznamenal celkem?",
+    prompt: "Maják vidí 27 malých lodí a 35 velkých. Kolik lodí vidí celkem?",
     options: [
-      { label: "389", icon: "🚤" },
-      { label: "399", icon: "🗼" },
-      { label: "409", icon: "⛵" },
-      { label: "499", icon: "🌊" },
+      { label: "52", icon: "🚤" },
+      { label: "62", icon: "🗼" },
+      { label: "72", icon: "⛵" },
     ],
-    answer: "399",
-    explanation: "275 + 124 = 399. Stovky, desítky a jednotky sečteme po řádech.",
+    answer: "62",
+    explanation: "27 + 35 = 62.",
   },
   {
     id: "island-addition-7",
@@ -1057,10 +1053,8 @@ export const islandChallenges: AdventureChallenge[] = [
     answer: "72 Kč",
     explanation: "200 − 128 = 72 Kč.",
   },
-];
+]);
 
-export function selectIslandChallenges(topic: string, trip: number, count = 5) {
-  const pool = islandChallenges.filter((challenge) => challenge.topic === topic);
-  const start = pool.length ? (trip * count) % pool.length : 0;
-  return Array.from({ length: Math.min(count, pool.length) }, (_, offset) => pool[(start + offset) % pool.length]);
+export function selectIslandChallenges(topic: string, trip: number, count = 5, maxDifficulty: AdventureDifficulty = 3) {
+  return selectAdventureChallenges(islandChallenges, topic, trip, count, maxDifficulty);
 }
