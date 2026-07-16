@@ -42,6 +42,8 @@ export type DailyMission = {
 
 export type GameState = {
   profile: ChildProfile;
+  mapProgress: Record<Subject, number>;
+  topicTrips: Record<string, number>;
   stars: number;
   coins: number;
   streak: number;
@@ -64,7 +66,7 @@ export type GameState = {
 
 export type AnswerRecord = {
   questionId: string;
-  subject: Exclude<Subject, "logika">;
+  subject: Subject;
   topic: string;
   correct: boolean;
 };
