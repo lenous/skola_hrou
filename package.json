@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:sites": "opennextjs-cloudflare build",
     "start": "next start",
     "lint": "eslint .",
     "test": "vitest run",
@@ -16,13 +17,20 @@
     "react-dom": "19.2.4"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "1.20.1",
+    "@swc/helpers": "0.5.15",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "client-only": "0.0.1",
+    "esbuild": "0.25.4",
     "eslint": "^9",
     "eslint-config-next": "16.2.10",
+    "rclone.js": "0.6.6",
+    "styled-jsx": "5.1.6",
     "typescript": "^5",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.10",
+    "wrangler": "4.86.0"
   },
   "packageManager": "pnpm@11.9.0"
 }

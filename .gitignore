@@ -1,6 +1,8 @@
 /node_modules
 /coverage
 /.next/
+/.open-next/
+/.wrangler/
 /out/
 /build
 .DS_Store
@@ -12,3 +14,4 @@ npm-debug.log*
 /.vercel/
 *.tsbuildinfo
 next-env.d.ts
+/sites-build.tar.gz
